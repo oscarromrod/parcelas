@@ -54,6 +54,10 @@ public class Sensor {
     @DecimalMax(value = "180.0", message = "{sensor.longitud.rango}")
     private Double longitud;
 
+    @NotBlank(message = "{sensor.codigo.obligatorio}")
+    @Size(max = 20, message = "{sensor.codigo.longitud}")
+    @Column(nullable = false, unique = true, length = 20)
+    private String codigo;
 
     @NotNull(message = "{sensor.parcela.obligatoria}")
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
