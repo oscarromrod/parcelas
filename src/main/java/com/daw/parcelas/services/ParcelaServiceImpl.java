@@ -64,6 +64,7 @@ public class ParcelaServiceImpl implements ParcelaService {
                 .sum();
     }
 
+    // Cuenta el número total de parcelas
     @Override
     public long contar() {
         return parcelaRepository.count();
