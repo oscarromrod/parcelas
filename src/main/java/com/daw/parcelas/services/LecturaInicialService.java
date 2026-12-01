@@ -33,50 +33,32 @@ public class LecturaInicialService {
 
         List<Sensor> sensores = sensorRepository.findAll();
         if (sensores.isEmpty()) {
-            return 0;
+            throw new IllegalStateException(
+                    "No se pueden generar lecturas: no hay sensores.");
         }
 
-        List<Lectura> lecturas = new ArrayList<>(1000);
-        LocalDateTime ahora = LocalDateTime.now()
-                .withSecond(0)
-                .withNano(0);
+        List<Lectura> lecturas = new ArrayList<>();
+        LocalDateTime ahora = LocalDateTime.now();
 
         for (int i = 0; i < 1000; i++) {
             Sensor sensor = sensores.get(i % sensores.size());
-            int posicionSensor = i / sensores.size();
+            int posicionDelSensor = i / sensores.size();
 
-            boolean anomalia = posicionSensor % 50 == 49;
-            double valor = anomalia
-                    ? valorAnomalo(sensor.getTipo())
-                    : valorNormal(sensor.getTipo(), posicionSensor);
+            boolean anomalia = posicionDelSensor % 50 == 49;
 
-            LocalDateTime fecha = ahora.minusMinutes(posicionSensor * 30L);
+            double valor = switch (sensor.getTipo()) {
+                case TEMPERATURA -> anomalia ? 85 : 20 + posicionDelSensor % 6;
+                case HUMEDAD -> anomalia ? 150 : 50 + posicionDelSensor % 11;
+                case PH -> anomalia ? 14 : 6 + posicionDelSensor % 2;
+                case AGUA -> anomalia ? 200 : 30 + posicionDelSensor % 10;
+                case LUZ -> anomalia ? 5000 : 500 + posicionDelSensor % 101;
+            };
+
+            LocalDateTime fecha = ahora.minusMinutes(posicionDelSensor * 30L);
             lecturas.add(new Lectura(null, fecha, valor, sensor));
         }
 
         lecturaRepository.saveAll(lecturas);
         return lecturas.size();
-    }
-
-    private double valorNormal(TipoSensor tipo, int posicion) {
-        double ciclo = Math.sin(posicion * 2 * Math.PI / 24);
-
-        return switch (tipo) {
-            case TEMPERATURA -> 20 + 5 * ciclo;
-            case HUMEDAD -> 55 + 10 * ciclo;
-            case PH -> 6.5 + 0.3 * ciclo;
-            case AGUA -> 30 + 8 * ciclo;
-            case LUZ -> 500 + 150 * ciclo;
-        };
-    }
-
-    private double valorAnomalo(TipoSensor tipo) {
-        return switch (tipo) {
-            case TEMPERATURA -> 85;
-            case HUMEDAD -> 150;
-            case PH -> 14;
-            case AGUA -> 200;
-            case LUZ -> 5000;
-        };
     }
 }
