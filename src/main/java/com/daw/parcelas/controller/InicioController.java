@@ -1,6 +1,7 @@
 package com.daw.parcelas.controller;
 
 import com.daw.parcelas.model.Calidad;
+import com.daw.parcelas.services.LecturaService;
 import com.daw.parcelas.services.ParcelaService;
 import com.daw.parcelas.services.ProduccionService;
 import com.daw.parcelas.services.SensorService;
@@ -14,11 +15,13 @@ public class InicioController {
     private final ParcelaService parcelaService;
     private final ProduccionService produccionService;
     private final SensorService sensorService;
+    private final LecturaService lecturaService;
 
-    public InicioController(ParcelaService parcelaService, ProduccionService produccionService, SensorService sensorService) {
+    public InicioController(ParcelaService parcelaService, ProduccionService produccionService, SensorService sensorService, LecturaService lecturaService) {
         this.parcelaService = parcelaService;
         this.produccionService = produccionService;
         this.sensorService = sensorService;
+        this.lecturaService = lecturaService;
     }
 
     // Muestra la página de inicio con la información proporcionada por el servicio de parcelas
@@ -31,6 +34,7 @@ public class InicioController {
         model.addAttribute("partidasExtra", produccionService.contarPorCalidad(Calidad.EXTRA));
         model.addAttribute("ultimasRecolecciones", produccionService.ultimas());
         model.addAttribute("sensoresTotales", sensorService.getAllSensors().size());
+        model.addAttribute("lecturasRegistradas", lecturaService.contarLecturas());
         return "dashboard";
     }
 
