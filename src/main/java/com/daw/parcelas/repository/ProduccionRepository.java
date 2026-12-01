@@ -14,4 +14,5 @@ public interface ProduccionRepository extends JpaRepository<Produccion, Long> {
     List<Produccion> findAllByProductoAndCalidadOrderByFechaRecoleccionDesc(Producto producto, Calidad calidad);
     List<Produccion> findTop5ByOrderByFechaRecoleccionDesc();
     long countByCalidad(Calidad calidad);
+
 }

@@ -7,10 +7,12 @@ import com.daw.parcelas.repository.SensorRepository;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
 
 @Service
+@Transactional(readOnly = true)
 public class SensorServiceImpl implements SensorService {
 
     private static final Logger logger = LoggerFactory.getLogger(SensorServiceImpl.class);
@@ -52,12 +54,14 @@ public class SensorServiceImpl implements SensorService {
 
     // Persiste los datos del sensor recibido.
     @Override
+    @Transactional
     public void saveSensor(Sensor sensor) {
         sensorRepository.save(sensor);
     }
 
     // Elimina el sensor indicado por su identificador.
     @Override
+    @Transactional
     public void deleteSensorById(Long id) {
         sensorRepository.deleteById(id);
     }
