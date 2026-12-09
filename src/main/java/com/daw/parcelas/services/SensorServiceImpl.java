@@ -66,4 +66,10 @@ public class SensorServiceImpl implements SensorService {
         sensorRepository.deleteById(id);
     }
 
+    // Devuelve todos los sensores cuyo estado coincide con el proporcionado, ignorando mayúsculas y minúsculas.
+    @Override
+    public List<Sensor> findAllByEstadoIgnoreCase(String estado) {
+        return sensorRepository.findAllByEstadoIgnoreCase(estado);
+    }
+
 }

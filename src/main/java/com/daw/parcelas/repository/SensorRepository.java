@@ -15,6 +15,7 @@ public interface SensorRepository extends JpaRepository<Sensor, Long> {
     public List<Sensor> findByParcelaIdOrderByCodigoAsc(Long parcelaId); // Método para obtener todos los sensores asociados a una parcela específica, ordenados por código de forma ascendente
     public long countByParcelaId(Long parcelaId); // Método para contar el número de sensores asociados a una parcela específica
     public Optional<Sensor> findByCodigoIgnoreCase(String codigo); // Método para buscar un sensor por su código único
+    List<Sensor> findAllByEstadoIgnoreCase(String estado); // Método para obtener todos los sensores cuyo estado coincide con el proporcionado, ignorando mayúsculas y minúsculas
 
 
 }

@@ -1,7 +1,6 @@
 package com.daw.parcelas.services;
 
 import com.daw.parcelas.model.Sensor;
-import com.daw.parcelas.model.TipoSensor;
 
 import java.util.List;
 
@@ -13,5 +12,5 @@ public interface SensorService {
     List<Sensor> getAllSensorsTemperatura();
     void saveSensor(Sensor sensor);
     void deleteSensorById(Long id);
-
+    List<Sensor> findAllByEstadoIgnoreCase(String estado);
 }
