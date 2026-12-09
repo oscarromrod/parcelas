@@ -51,28 +51,27 @@
                             <label for="parcela" class="form-label">Parcela</label>
 
                             <select id="parcela"
-                                    th:field="*{parcela.id}"
-                                    th:disabled="${parcelaFija}"
+                                    name="parcela"
                                     class="form-select"
+                                    th:classappend="${#fields.hasErrors('parcela')} ? 'is-invalid'"
+                                    th:disabled="${parcelaFija}"
                                     required>
                                 <option value="">-- Selecciona una parcela --</option>
                                 <option th:each="p : ${parcelas}"
                                         th:value="${p.id}"
-                                        th:text="${p.nombre}">
+                                        th:text="${p.nombre}"
+                                        th:selected="${sensor.parcela != null and sensor.parcela.id == p.id}">
                                     Parcela
                                 </option>
                             </select>
 
-                            <div class="invalid-feedback d-block"
+                            <div class="invalid-feedback"
                                  th:if="${#fields.hasErrors('parcela')}"
-                                 th:errors="*{parcela}">Error
-                            </div>
+                                 th:errors="*{parcela}">Error</div>
 
-                            <!-- Agregar un campo oculto para mantener la referencia a la parcela seleccionada cuando es fija -->
+                            <!-- Si la parcela es fija, se agregan campos ocultos para enviar el ID de la parcela y un indicador de que es fija -->
                             <input th:if="${parcelaFija}" type="hidden"
-                                   name="parcela.id" th:value="${sensor.parcela.id}">
-
-                            <!-- Agregar un campo oculto para indicar que la parcela es fija -->
+                                   name="parcela" th:value="${sensor.parcela.id}">
                             <input th:if="${parcelaFija}" type="hidden"
                                    name="parcelaFija" value="true">
                         </div>

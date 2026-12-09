@@ -100,22 +100,15 @@ public class ProduccionController {
                           @RequestParam(defaultValue = "false") boolean parcelaFija,
                           Model model) {
 
-        // Validación adicional: si no se ha seleccionado una parcela, se añade un error al BindingResult
-        if ((produccion.getParcela() == null || produccion.getParcela().getId() == null)
-                && !resultado.hasFieldErrors("parcela")) {
-            resultado.rejectValue("parcela", "produccion.parcela.obligatoria");
-        }
-
-        // Si hay errores de validación, vuelve al formulario con los datos ingresados y los mensajes de error.
+        // Si hay errores de validación, se vuelve a mostrar el formulario con los errores.
         if (resultado.hasErrors()) {
             model.addAttribute("parcelas", parcelaService.listarTodas());
-            model.addAttribute("parcelaFija", parcelaFija
-                    && produccion.getParcela() != null
-                    && produccion.getParcela().getId() != null); // Mantiene la parcela fijada si estaba seleccionada previamente
+            model.addAttribute("parcelaFija",
+                    parcelaFija && produccion.getParcela() != null);
             return "producciones/formulario";
         }
 
-        produccion.setParcela(parcelaService.buscarPorId(produccion.getParcela().getId()));
+        // Si no hay errores, se guarda la producción y se redirige al listado.
         produccionService.guardar(produccion);
         return "redirect:/producciones";
     }

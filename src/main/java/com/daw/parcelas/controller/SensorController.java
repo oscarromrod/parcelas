@@ -73,7 +73,6 @@ public class SensorController {
 
         model.addAttribute("tipos", TipoSensor.values());
         model.addAttribute("sensor", sensor);
-        model.addAttribute("parcelaId", parcelaId); // Se pasa el ID de la parcela al modelo para que el formulario pueda usarlo.
         model.addAttribute("parcelas", parcelaService.listarTodas());
         model.addAttribute("parcelaFija", parcelaId != null); // Indica si la parcela está fijada para que el usuario no pueda cambiarla.
         return "sensores/formulario";
@@ -98,31 +97,20 @@ public class SensorController {
         return "sensores/lecturas";
     }
 
-    // Guarda un nuevo sensor o actualiza uno existente, validando los datos ingresados y asegurando que la parcela asociada no sea nula.
+    // Guarda un nuevo sensor o actualiza uno existente, validando los datos y mostrando errores si los hay.
     @PostMapping("/save")
     public String saveSensor(@Valid @ModelAttribute("sensor") Sensor sensor,
                              BindingResult resultado,
                              @RequestParam(defaultValue = "false") boolean parcelaFija,
                              Model model) {
 
-        // Validación adicional para asegurar que la parcela asociada no sea nula.
-        if (sensor.getParcela() == null || sensor.getParcela().getId() == null) {
-            if (!resultado.hasFieldErrors("parcela")) {
-                resultado.rejectValue("parcela", "sensor.parcela.obligatoria");
-            }
-        }
-
-        // Si hay errores de validación, se vuelve a mostrar el formulario con los datos ingresados y los mensajes de error.
         if (resultado.hasErrors()) {
             model.addAttribute("tipos", TipoSensor.values());
             model.addAttribute("parcelas", parcelaService.listarTodas());
-            model.addAttribute("parcelaFija", parcelaFija
-                    && sensor.getParcela() != null
-                    && sensor.getParcela().getId() != null); // Mantener la parcela fija si estaba fijada antes de la validación.
+            model.addAttribute("parcelaFija", parcelaFija && sensor.getParcela() != null);
             return "sensores/formulario";
         }
 
-        sensor.setParcela(parcelaService.buscarPorId(sensor.getParcela().getId()));
         sensorService.saveSensor(sensor);
         return "redirect:/sensors";
     }

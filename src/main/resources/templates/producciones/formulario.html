@@ -36,27 +36,31 @@
                         <!-- Si la producción ya tiene una parcela asociada, se muestra un campo de solo lectura con el nombre de la parcela. -->
                         <div class="mb-3">
                             <label for="parcela" class="form-label">Parcela</label>
+
                             <select id="parcela"
-                                    th:field="*{parcela.id}"
+                                    name="parcela"
                                     class="form-select"
-                                    required
-                                    th:disabled="${parcelaFija}">
+                                    th:classappend="${#fields.hasErrors('parcela')} ? 'is-invalid'"
+                                    th:disabled="${parcelaFija}"
+                                    required>
                                 <option value="">-- Selecciona una parcela --</option>
                                 <option th:each="p : ${parcelas}"
                                         th:value="${p.id}"
-                                        th:text="${p.nombre}">
+                                        th:text="${p.nombre}"
+                                        th:selected="${produccion.parcela != null and produccion.parcela.id == p.id}">
                                     Parcela
                                 </option>
                             </select>
 
-                            <input th:if="${parcelaFija}" type="hidden"
-                                   name="parcela.id" th:value="${produccion.parcela.id}">
-                            <input th:if="${parcelaFija}" type="hidden"
-                                   name="parcelaFija" value="true">
-
-                            <div class="invalid-feedback d-block"
+                            <div class="invalid-feedback"
                                  th:if="${#fields.hasErrors('parcela')}"
                                  th:errors="*{parcela}">Error</div>
+
+                            <!-- Si la parcela es fija, se envía su id en un campo oculto para que el controlador pueda asociarla a la producción. -->
+                            <input th:if="${parcelaFija}" type="hidden"
+                                   name="parcela" th:value="${produccion.parcela.id}">
+                            <input th:if="${parcelaFija}" type="hidden"
+                                   name="parcelaFija" value="true">
                         </div>
 
                         <div class="mb-3">
