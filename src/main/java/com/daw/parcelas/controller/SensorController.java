@@ -3,6 +3,7 @@ package com.daw.parcelas.controller;
 
 
 import com.daw.parcelas.model.Sensor;
+import com.daw.parcelas.services.ParcelaService;
 import com.daw.parcelas.model.TipoSensor;
 import com.daw.parcelas.services.SensorService;
 import jakarta.validation.Valid;
@@ -16,9 +17,11 @@ import org.springframework.web.bind.annotation.*;
 public class SensorController {
 
     private final SensorService sensorService;
+    private final ParcelaService parcelaService;
 
-    public SensorController(SensorService sensorService) {
+    public SensorController(SensorService sensorService, ParcelaService parcelaService) {
         this.sensorService = sensorService;
+        this.parcelaService = parcelaService;
     }
 
     // Conserva en el modelo los resultados y filtros del listado.
@@ -54,12 +57,22 @@ public class SensorController {
         return "sensores/detalle";
     }
 
-    // Proporciona un objeto vacío y los tipos disponibles para el alta.
+    // Muestra el formulario para crear un nuevo sensor, con la opción de asociarlo a una parcela.
     @GetMapping("/new")
-    public String newSensor(Model model) {
-        var tipos = TipoSensor.values();
-        model.addAttribute("tipos", tipos);
-        model.addAttribute("sensor", new Sensor());
+    public String newSensor(@RequestParam (name = "parcela", required = false)
+                                Long parcelaId, Model model) {
+        var sensor = new Sensor();
+
+        // Si se proporciona un ID de parcela, se asocia el sensor a esa parcela.
+        if (parcelaId != null) {
+            sensor.setParcela(parcelaService.buscarPorId(parcelaId));
+        }
+
+        model.addAttribute("tipos", TipoSensor.values());
+        model.addAttribute("sensor", sensor);
+        model.addAttribute("parcelaId", parcelaId); // Se pasa el ID de la parcela al modelo para que el formulario pueda usarlo.
+        model.addAttribute("parcelas", parcelaService.listarTodas());
+        model.addAttribute("parcelaFija", parcelaId != null); // Indica si la parcela está fijada para que el usuario no pueda cambiarla.
         return "sensores/formulario";
     }
 

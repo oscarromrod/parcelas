@@ -34,6 +34,24 @@
                         <input type="hidden" th:field="*{id}">
 
                         <div class="mb-3">
+                            <label for="parcelaId" class="form-label">Parcela</label>
+
+                            <select id="parcelaId" name="parcelaId" class="form-select"
+                                    th:disabled="${parcelaFija}" required>
+                                <option value="">-- Selecciona una parcela --</option>
+                                <option th:each="p : ${parcelas}"
+                                        th:value="${p.id}"
+                                        th:text="${p.nombre}"
+                                        th:selected="${p.id == parcelaId}">
+                                    Parcela
+                                </option>
+                            </select>
+
+                            <input th:if="${parcelaFija}" type="hidden"
+                                   name="parcelaId" th:value="${parcelaId}">
+                        </div>
+
+                        <div class="mb-3">
                             <label for="name" class="form-label">Nombre</label>
                             <input id="name" type="text"
                                    th:field="*{name}"
