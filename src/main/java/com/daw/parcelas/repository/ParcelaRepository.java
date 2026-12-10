@@ -8,7 +8,6 @@ import java.util.List;
 
 public interface ParcelaRepository extends JpaRepository<Parcela, Long> {
 
-    public List<Parcela> findAllByTipoCultivoEquals(TipoCultivo tipoCultivo);
     public List<Parcela> findAllByNombreContainingIgnoreCase(String nombre);
     public List<Parcela> findAllByNombreContainingIgnoreCaseAndTipoCultivoEquals(String nombre, TipoCultivo tipoCultivo);
     public List<Parcela> findAllByOrderByNombreAsc();
