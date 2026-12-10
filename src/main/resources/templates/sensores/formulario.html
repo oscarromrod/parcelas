@@ -33,6 +33,49 @@
 
                         <input type="hidden" th:field="*{id}">
 
+                        <!-- campo parcelaId agregado para mantener la referencia a la parcela seleccionada -->
+                        <div class="mb-3">
+                            <label for="codigo" class="form-label">Código</label>
+                            <input id="codigo" type="text"
+                                   th:field="*{codigo}"
+                                   class="form-control"
+                                   th:errorclass="is-invalid"
+                                   required maxlength="20">
+                            <div class="invalid-feedback"
+                                 th:if="${#fields.hasErrors('codigo')}"
+                                 th:errors="*{codigo}">Error</div>
+                        </div>
+
+                        <!-- campo parcelaId agregado para mantener la referencia a la parcela seleccionada -->
+                        <div class="mb-3">
+                            <label for="parcela" class="form-label">Parcela</label>
+
+                            <select id="parcela"
+                                    name="parcela"
+                                    class="form-select"
+                                    th:classappend="${#fields.hasErrors('parcela')} ? 'is-invalid'"
+                                    th:disabled="${parcelaFija}"
+                                    required>
+                                <option value="">-- Selecciona una parcela --</option>
+                                <option th:each="p : ${parcelas}"
+                                        th:value="${p.id}"
+                                        th:text="${p.nombre}"
+                                        th:selected="${sensor.parcela != null and sensor.parcela.id == p.id}">
+                                    Parcela
+                                </option>
+                            </select>
+
+                            <div class="invalid-feedback"
+                                 th:if="${#fields.hasErrors('parcela')}"
+                                 th:errors="*{parcela}">Error</div>
+
+                            <!-- Si la parcela es fija, se agregan campos ocultos para enviar el ID de la parcela y un indicador de que es fija -->
+                            <input th:if="${parcelaFija}" type="hidden"
+                                   name="parcela" th:value="${sensor.parcela.id}">
+                            <input th:if="${parcelaFija}" type="hidden"
+                                   name="parcelaFija" value="true">
+                        </div>
+
                         <div class="mb-3">
                             <label for="name" class="form-label">Nombre</label>
                             <input id="name" type="text"
