@@ -7,6 +7,9 @@ import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
+import org.springframework.format.annotation.DateTimeFormat;
+
+import java.time.LocalDate;
 
 @Entity(name = "sensors")
 @Getter
@@ -58,6 +61,12 @@ public class Sensor {
     @Size(max = 20, message = "{sensor.codigo.longitud}")
     @Column(nullable = false, unique = true, length = 20)
     private String codigo;
+
+    @NotNull(message = "{sensor.fecha.obligatoria}")
+    @PastOrPresent(message = "{sensor.fecha.futura}")
+    @DateTimeFormat(iso = DateTimeFormat.ISO.DATE)
+    @Column(name = "fecha_instalacion")
+    private LocalDate fechaInstalacion;
 
     @NotNull(message = "{sensor.parcela.obligatoria}")
     @ManyToOne(fetch = FetchType.LAZY, optional = false)

@@ -77,6 +77,19 @@
                         </div>
 
                         <div class="mb-3">
+                            <label for="fechaInstalacion" class="form-label">Fecha de instalación</label>
+                            <input id="fechaInstalacion" type="date"
+                                   th:field="*{fechaInstalacion}"
+                                   class="form-control"
+                                   th:errorclass="is-invalid"
+                                   th:attr="max=${#temporals.format(#temporals.createToday(), 'yyyy-MM-dd')}"
+                                   required>
+                            <div class="invalid-feedback"
+                                 th:if="${#fields.hasErrors('fechaInstalacion')}"
+                                 th:errors="*{fechaInstalacion}">Error</div>
+                        </div>
+
+                        <div class="mb-3">
                             <label for="name" class="form-label">Nombre</label>
                             <input id="name" type="text"
                                    th:field="*{name}"

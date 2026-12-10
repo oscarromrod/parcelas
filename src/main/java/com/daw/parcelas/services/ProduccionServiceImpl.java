@@ -23,7 +23,25 @@ public class ProduccionServiceImpl implements ProduccionService {
     // Combina los filtros disponibles y conserva el orden por fecha descendente.
     @Override
     public List<Produccion> buscarPorProductoYCalidad(
-            Producto producto, Calidad calidad) {
+            Producto producto, Calidad calidad, Long parcelaId) {
+
+        if (producto != null && calidad != null && parcelaId != null) {
+            return produccionRepository
+                    .findAllByProductoAndCalidadAndParcelaIdOrderByFechaRecoleccionDesc(producto, calidad, parcelaId);
+        }
+
+        if (producto != null && parcelaId != null) {
+            return produccionRepository
+                    .findAllByProductoAndParcelaIdOrderByFechaRecoleccionDesc(producto, parcelaId);
+        }
+        if (calidad != null && parcelaId != null) {
+            return produccionRepository
+                    .findAllByCalidadAndParcelaIdOrderByFechaRecoleccionDesc(calidad, parcelaId);
+        }
+        if (parcelaId != null) {
+            return produccionRepository
+                    .findAllByParcelaIdOrderByFechaRecoleccionDesc(parcelaId);
+        }
 
         if (producto != null && calidad != null) {
             return produccionRepository

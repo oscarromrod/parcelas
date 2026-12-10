@@ -19,6 +19,9 @@
                     </h4>
 
                     <dl class="row mb-0">
+                        <dt class="col-sm-4">Código</dt>
+                        <dd class="col-sm-8" th:text="${sensor.codigo}">Código</dd>
+
                         <dt class="col-sm-4">Identificador</dt>
                         <dd class="col-sm-8" th:text="${sensor.id}">1</dd>
 
@@ -29,6 +32,18 @@
                         <dd class="col-sm-8"
                             th:text="${sensor.tipo != null ? sensor.tipo : 'Sin tipo'}">
                             Tipo
+                        </dd>
+
+                        <dt class="col-sm-4">Parcela</dt>
+                        <dd class="col-sm-8">
+                            <a th:href="@{/parcelas/{id}(id=${sensor.parcela.id})}"
+                               th:text="${sensor.parcela.nombre}">Parcela</a>
+                        </dd>
+
+                        <dt class="col-sm-4">Fecha de instalación</dt>
+                        <dd class="col-sm-8"
+                            th:text="${sensor.fechaInstalacion != null ? #temporals.format(sensor.fechaInstalacion, 'dd/MM/yyyy') : 'Sin fecha'}">
+                            Sin fecha
                         </dd>
 
                         <dt class="col-sm-4">Unidad de medida</dt>
@@ -42,9 +57,25 @@
 
                         <dt class="col-sm-4">Longitud</dt>
                         <dd class="col-sm-8" th:text="${sensor.longitud}">0.0</dd>
+
+                        <dt class="col-sm-4">Número de lecturas</dt>
+                        <dd class="col-sm-8" th:text="${numeroLecturas}">0</dd>
+
+                        <dt class="col-sm-4">Última lectura</dt>
+                        <dd class="col-sm-8">
+                            <span th:if="${ultimaLectura != null}"
+                                  th:text="|${ultimaLectura.valor} ${sensor.unidadMedida} / ${#temporals.format(ultimaLectura.fechaHora, 'dd/MM/yyyy HH:mm')}|">
+                            20 °C · 10/12/2026 12:00
+                            </span>
+                            <span th:if="${ultimaLectura == null}">Sin lecturas</span>
+                        </dd>
                     </dl>
 
                     <div class="text-center mt-4">
+                        <a th:href="@{/lecturas(sensor=${sensor.id})}"
+                           class="btn btn-outline-primary">
+                            Ver lecturas
+                        </a>
                         <a th:href="@{/sensors}" class="btn btn-outline-secondary">
                             Volver al listado
                         </a>

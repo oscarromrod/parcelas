@@ -32,9 +32,20 @@ public class SensorServiceImpl implements SensorService {
         return sensorRepository.findAll();
     }
 
-    // Combina la búsqueda parcial por nombre con el filtro opcional de tipo.
+    // Devuelve todos los sensores cuyo nombre contiene la cadena proporcionada y cuyo tipo coincide con el proporcionado,
+    // ignorando mayúsculas y minúsculas. Si el tipo es "TODOS", se devuelven todos los tipos.
     @Override
-    public List<Sensor> getAllSensorsByNameAndTipo(String name, String tipo) {
+    public List<Sensor> getAllSensorsByNameAndTipo(String name, String tipo, Long parcelaId) {
+        if (parcelaId != null) {
+            if (tipo.equals("TODOS")) {
+                return sensorRepository
+                        .findAllByNameContainingIgnoreCaseAndParcelaId(name, parcelaId);
+            }
+            return sensorRepository
+                    .findAllByNameContainingIgnoreCaseAndTipoEqualsAndParcelaId(
+                            name, TipoSensor.valueOf(tipo), parcelaId);
+        }
+
         if (tipo.equals("TODOS")) {
             return sensorRepository.findAllByNameContainingIgnoreCase(name);
         } else {
@@ -55,10 +66,11 @@ public class SensorServiceImpl implements SensorService {
         return sensorRepository.findAllByTipoEquals(TipoSensor.TEMPERATURA);
     }
 
-    // Persiste los datos del sensor recibido.
+    // Persiste los datos del sensor recibido y convierte el código a mayúsculas antes de guardarlo.
     @Override
     @Transactional
     public void saveSensor(Sensor sensor) {
+        sensor.setCodigo(sensor.getCodigo().toUpperCase());
         sensorRepository.save(sensor);
     }
 
@@ -76,6 +88,7 @@ public class SensorServiceImpl implements SensorService {
     public List<Sensor> findAllByEstadoIgnoreCase(String estado) {
         return sensorRepository.findAllByEstadoIgnoreCase(estado);
     }
+
 
     @Override
     public List<Sensor> getAllSensorsForLecturas() {

@@ -39,6 +39,15 @@
                         <dd class="col-sm-7" th:text="${produccion.calidad.etiqueta}">
                             Extra
                         </dd>
+
+                        <!--  muestra el nombre de la parcela asociada a la producción y crea un enlace a su ficha. Thymeleaf sustituye {id} por el identificador de esa parcela. -->
+                        <dt class="col-sm-5">Parcela</dt>
+                        <dd class="col-sm-7">
+                            <a th:href="@{/parcelas/{id}(id=${produccion.parcela.id})}"
+                               th:text="${produccion.parcela.nombre}">
+                                Nombre de la parcela
+                            </a>
+                        </dd>
                     </dl>
 
                     <div class="d-flex justify-content-between mt-4">

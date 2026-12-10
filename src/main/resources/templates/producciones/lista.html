@@ -19,7 +19,7 @@
             <div class="card shadow-sm border-0 mb-3">
                 <div class="card-body">
                     <form th:action="@{/producciones}" method="get" class="row g-2">
-                        <div class="col-md-5">
+                        <div class="col-md-3">
                             <select name="producto" class="form-select">
                                 <option value="">Todos los productos</option>
                                 <option th:each="p : ${productos}"
@@ -31,7 +31,7 @@
                             </select>
                         </div>
 
-                        <div class="col-md-5">
+                        <div class="col-md-3">
                             <select name="calidad" class="form-select">
                                 <option value="">Todas las calidades</option>
                                 <option th:each="c : ${calidades}"
@@ -39,6 +39,18 @@
                                         th:text="${c.etiqueta}"
                                         th:selected="${calidadSeleccionada == c}">
                                     Calidad
+                                </option>
+                            </select>
+                        </div>
+
+                        <div class="col-md-3">
+                            <select name="parcelaId" class="form-select">
+                                <option value="">Todas las parcelas</option>
+                                <option th:each="p : ${parcelas}"
+                                        th:value="${p.id}"
+                                        th:text="${p.nombre}"
+                                        th:selected="${parcelaSeleccionada == p.id}">
+                                    Parcela
                                 </option>
                             </select>
                         </div>
@@ -60,6 +72,7 @@
                             <th>N.º</th>
                             <th>Fecha</th>
                             <th>Producto</th>
+                            <th>Parcela</th>
                             <th>Cantidad</th>
                             <th>Calidad</th>
                             <th>Acciones</th>
@@ -67,7 +80,7 @@
                         </thead>
                         <tbody>
                         <tr th:if="${#lists.isEmpty(producciones)}">
-                            <td colspan="6" class="text-center text-secondary">
+                            <td colspan="7" class="text-center text-secondary">
                                 No hay producciones para mostrar.
                             </td>
                         </tr>
@@ -82,12 +95,19 @@
                                     Producto
                                 </a>
                             </td>
+                            <td>
+                                <a th:href="@{/parcelas/{id}(id=${p.parcela.id})}"
+                                   th:text="${p.parcela.nombre}">
+                                    Nombre de la parcela
+                                </a>
+                            </td>
                             <td th:text="${#numbers.formatDecimal(p.cantidadKg, 1, 'POINT', 1, 'COMMA') + ' kg'}">
                                 18.500,0 kg
                             </td>
                             <td>
                                 <th:block th:replace="~{fragments/comunes :: badgeCalidad(${p.calidad})}"></th:block>
                             </td>
+
                             <td>
                                 <div class="d-flex gap-1">
                                     <a th:href="@{/producciones/editar/{id}(id=${p.id})}"
@@ -105,7 +125,7 @@
                         </tbody>
                         <tfoot class="table-light">
                         <tr>
-                            <th colspan="3">Partidas: <span th:text="${numeroPartidas}">0</span></th>
+                            <th colspan="4">Partidas: <span th:text="${numeroPartidas}">0</span></th>
                             <th th:text="${#numbers.formatDecimal(totalKilos, 1, 'POINT', 1, 'COMMA') + ' kg'}">
                                 0,0 kg
                             </th>

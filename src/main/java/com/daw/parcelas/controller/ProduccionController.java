@@ -43,9 +43,10 @@ public class ProduccionController {
     public String listar(
             @RequestParam(required = false) Producto producto,
             @RequestParam(required = false) Calidad calidad,
+            @RequestParam(required = false) Long parcelaId,
             Model model) {
 
-        List<Produccion> producciones = produccionService.buscarPorProductoYCalidad(producto, calidad);
+        List<Produccion> producciones = produccionService.buscarPorProductoYCalidad(producto, calidad, parcelaId);
 
         double totalKilos = producciones.stream()
                 .mapToDouble(Produccion::getCantidadKg)
@@ -56,7 +57,8 @@ public class ProduccionController {
         model.addAttribute("totalKilos", totalKilos);
         model.addAttribute("productoSeleccionado", producto);
         model.addAttribute("calidadSeleccionada", calidad);
-
+        model.addAttribute("parcelaSeleccionada", parcelaId);
+        model.addAttribute("parcelas", parcelaService.listarTodas());
         return "producciones/lista";
     }
 

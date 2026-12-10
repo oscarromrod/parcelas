@@ -27,19 +27,23 @@ public class SensorController {
         this.lecturaService = lecturaService;
     }
 
-    // Conserva en el modelo los resultados y filtros del listado.
+    // Muestra todos los sensores, con la opción de filtrar por nombre, tipo y parcela.
     @GetMapping
     public String getAllSensors(@RequestParam (required = false) String q,
-                                @RequestParam (required = false) String tipo, Model model) {
+                                @RequestParam (required = false) String tipo,
+                                @RequestParam (required = false) Long parcelaId,
+                                Model model) {
         if (q == null) q = "";
         if (tipo == null) tipo = "TODOS";
 
-        var sensors = sensorService.getAllSensorsByNameAndTipo(q, tipo);
+        var sensors = sensorService.getAllSensorsByNameAndTipo(q, tipo, parcelaId);
         model.addAttribute("sensors", sensors);
         var tipos = TipoSensor.values();
         model.addAttribute("tipos", tipos);
         model.addAttribute("q", q);
         model.addAttribute("tipo", tipo);
+        model.addAttribute("parcelaId", parcelaId);
+        model.addAttribute("parcelas", parcelaService.listarTodas());
         return "sensores/lista";
     }
 
@@ -52,11 +56,13 @@ public class SensorController {
         return "sensores/lista";
     }
 
-    // Carga el sensor solicitado para mostrar su ficha.
+    // Carga la ficha del sensor con el número de lecturas y la última lectura disponible, siendo null si no hay lecturas.
     @GetMapping("/{id}")
     public String getSensorById(@PathVariable Long id, Model model) {
         var sensor = sensorService.getSensorById(id);
         model.addAttribute("sensor", sensor);
+        model.addAttribute("numeroLecturas", lecturaService.contarLecturasPorSensor(id));
+        model.addAttribute("ultimaLectura", lecturaService.ultimaPorSensor(id).orElse(null));
         return "sensores/detalle";
     }
 
@@ -89,12 +95,11 @@ public class SensorController {
         return "sensores/formulario";
     }
 
-    // Muestra todas las lecturas asociadas a un sensor específico, ordenadas por fecha y hora descendente.
+    // Redirige al listado de lecturas filtrado por el sensor indicado.
     @GetMapping("/{id}/lecturas")
-    public String lecturas(@PathVariable Long id, Model model) {
-        model.addAttribute("sensor", sensorService.getSensorById(id));
-        model.addAttribute("lecturas", lecturaService.buscarPorSensor(id));
-        return "sensores/lecturas";
+    public String lecturas(@PathVariable Long id) {
+        sensorService.getSensorById(id);
+        return "redirect:/lecturas?sensor=" + id; // Redirige al listado de lecturas filtrado por el sensor indicado.
     }
 
     // Guarda un nuevo sensor o actualiza uno existente, validando los datos y mostrando errores si los hay.
