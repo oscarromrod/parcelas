@@ -13,6 +13,4 @@ public interface SensorService {
     void saveSensor(Sensor sensor);
     void deleteSensorById(Long id);
     List<Sensor> getAllSensorsForLecturas();
-
-    List<Sensor> findAllByEstadoIgnoreCase(String estado);
 }
