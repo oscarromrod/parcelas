@@ -7,7 +7,7 @@ import java.util.List;
 public interface SensorService {
 
     List<Sensor> getAllSensors();
-    List<Sensor> getAllSensorsByNameAndTipo(String name, String tipo);
+    List<Sensor> getAllSensorsByNameAndTipo(String name, String tipo, Long parcelaId);
     Sensor getSensorById(Long id);
     List<Sensor> getAllSensorsTemperatura();
     void saveSensor(Sensor sensor);

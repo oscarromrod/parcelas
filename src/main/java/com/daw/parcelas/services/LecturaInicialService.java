@@ -2,7 +2,6 @@ package com.daw.parcelas.services;
 
 import com.daw.parcelas.model.Lectura;
 import com.daw.parcelas.model.Sensor;
-import com.daw.parcelas.model.TipoSensor;
 import com.daw.parcelas.repository.LecturaRepository;
 import com.daw.parcelas.repository.SensorRepository;
 import org.springframework.stereotype.Service;
@@ -61,4 +60,5 @@ public class LecturaInicialService {
         lecturaRepository.saveAll(lecturas);
         return lecturas.size();
     }
+
 }

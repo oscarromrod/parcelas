@@ -20,6 +20,8 @@ public interface SensorRepository extends JpaRepository<Sensor, Long> {
     @Query("SELECT s FROM sensors s ORDER BY s.codigo")
     List<Sensor> findAllParaLecturas();
     List<Sensor> findAllByEstadoIgnoreCase(String estado); // Método para obtener todos los sensores cuyo estado coincide con el proporcionado, ignorando mayúsculas y minúsculas
+    List<Sensor> findAllByNameContainingIgnoreCaseAndParcelaId(String name, Long parcelaId);
+    List<Sensor> findAllByNameContainingIgnoreCaseAndTipoEqualsAndParcelaId(String name, TipoSensor tipo, Long parcelaId);
 
 
 }

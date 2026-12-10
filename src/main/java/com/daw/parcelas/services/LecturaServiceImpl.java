@@ -10,6 +10,7 @@ import java.util.List;
 
 import java.time.LocalDate;
 import java.time.LocalDateTime;
+import java.util.Optional;
 
 @Service
 public class LecturaServiceImpl implements LecturaService {
@@ -20,6 +21,7 @@ public class LecturaServiceImpl implements LecturaService {
         this.lecturaRepository = lecturaRepository;
     }
 
+    // Implementación del método para contar todas las lecturas
     @Override
     public long contarLecturas() {
         return lecturaRepository.count();
@@ -31,6 +33,7 @@ public class LecturaServiceImpl implements LecturaService {
         return lecturaRepository.findBySensorIdOrderByFechaHoraDesc(sensorId);
     }
 
+    // Implementación del método para buscar lecturas con filtros de fecha y paginación
     @Override
     public Page<Lectura> buscar(
             Long sensorId,
@@ -47,5 +50,17 @@ public class LecturaServiceImpl implements LecturaService {
                 hasta == null ? null : hasta.plusDays(1).atStartOfDay();
 
         return lecturaRepository.buscar(sensorId, inicio, finExclusivo, pageable);
+    }
+
+    // Implementación del método para contar las lecturas de un sensor específico
+    @Override
+    public long contarLecturasPorSensor(Long sensorId) {
+        return lecturaRepository.countBySensorId(sensorId);
+    }
+
+    // Implementación del método para obtener la última lectura de un sensor específico
+    @Override
+    public Optional<Lectura> ultimaPorSensor(Long sensorId) {
+        return lecturaRepository.findFirstBySensorIdOrderByFechaHoraDesc(sensorId);
     }
 }
