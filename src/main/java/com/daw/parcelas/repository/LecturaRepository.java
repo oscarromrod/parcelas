@@ -5,6 +5,7 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.EntityGraph;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
@@ -36,6 +37,12 @@ public interface LecturaRepository extends JpaRepository<Lectura, Long> {
             Pageable pageable
     );
 
+    @Modifying
+    @Query("DELETE FROM Lectura l WHERE l.sensor.id = :sensorId")
+    int borrarPorSensor(@Param("sensorId") Long sensorId);
+
     Optional<Lectura> findFirstBySensorIdOrderByFechaHoraDesc(Long sensorId);
     long countBySensorId(Long sensorId);
+    List<Lectura> findBySensorIdOrderByFechaHoraDesc(Long sensorId); // Método para obtener todas las lecturas de un sensor específico, ordenadas por fecha y hora descendente
+
 }

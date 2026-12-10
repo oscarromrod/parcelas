@@ -42,9 +42,9 @@ public class Parcela {
     @NotNull(message = "{parcela.tipo.obligatorio}")
     private TipoCultivo tipoCultivo;
 
-    @OneToMany(mappedBy = "parcela", cascade = CascadeType.ALL, orphanRemoval = true)
+    @OneToMany(mappedBy = "parcela")
     private List<Sensor> sensores = new ArrayList<>();
 
-    @OneToMany(mappedBy = "parcela", cascade = CascadeType.ALL, orphanRemoval = true)
+    @OneToMany(mappedBy = "parcela")
     private List<Produccion> producciones = new ArrayList<>();
 }
