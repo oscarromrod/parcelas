@@ -32,8 +32,7 @@ public class LecturaInicialService {
 
         List<Sensor> sensores = sensorRepository.findAll();
         if (sensores.isEmpty()) {
-            throw new IllegalStateException(
-                    "No se pueden generar lecturas: no hay sensores.");
+            return 0;
         }
 
         List<Lectura> lecturas = new ArrayList<>();
