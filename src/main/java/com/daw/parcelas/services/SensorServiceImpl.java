@@ -8,6 +8,7 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import com.daw.parcelas.repository.LecturaRepository;
 
 import java.util.List;
 
@@ -18,9 +19,11 @@ public class SensorServiceImpl implements SensorService {
     private static final Logger logger = LoggerFactory.getLogger(SensorServiceImpl.class);
 
     private final SensorRepository sensorRepository;
+    private final LecturaRepository lecturaRepository;
 
-    public SensorServiceImpl(SensorRepository sensorRepository) {
+    public SensorServiceImpl(SensorRepository sensorRepository, LecturaRepository lecturaRepository1) {
         this.sensorRepository = sensorRepository;
+        this.lecturaRepository = lecturaRepository1;
     }
 
     // Devuelve todos los sensores sin aplicar filtros.
@@ -63,13 +66,20 @@ public class SensorServiceImpl implements SensorService {
     @Override
     @Transactional
     public void deleteSensorById(Long id) {
-        sensorRepository.deleteById(id);
+        Sensor sensor = getSensorById(id);
+        lecturaRepository.borrarPorSensor(id);
+        sensorRepository.delete(sensor);
     }
 
     // Devuelve todos los sensores cuyo estado coincide con el proporcionado, ignorando mayúsculas y minúsculas.
     @Override
     public List<Sensor> findAllByEstadoIgnoreCase(String estado) {
         return sensorRepository.findAllByEstadoIgnoreCase(estado);
+    }
+
+    @Override
+    public List<Sensor> getAllSensorsForLecturas() {
+        return sensorRepository.findAllParaLecturas();
     }
 
 }
