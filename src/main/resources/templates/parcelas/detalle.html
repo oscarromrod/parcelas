@@ -88,7 +88,10 @@
                         </td>
                         <td th:text="${sensor.tipo}">Tipo</td>
                         <td>
-                            <!-- En el siguiente paso conectaremos el botón de lecturas -->
+                            <a th:href="@{/lecturas(sensor=${sensor.id})}"
+                               class="btn btn-sm btn-outline-primary">
+                                Ver lecturas
+                            </a>
                         </td>
                     </tr>
                     </tbody>
