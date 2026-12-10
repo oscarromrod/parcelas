@@ -72,4 +72,9 @@ public class SensorServiceImpl implements SensorService {
         return sensorRepository.findAllByEstadoIgnoreCase(estado);
     }
 
+    @Override
+    public List<Sensor> getAllSensorsForLecturas() {
+        return sensorRepository.findAllParaLecturas();
+    }
+
 }
