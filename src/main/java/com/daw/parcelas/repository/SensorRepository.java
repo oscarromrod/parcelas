@@ -20,5 +20,7 @@ public interface SensorRepository extends JpaRepository<Sensor, Long> {
     List<Sensor> findAllByNameContainingIgnoreCaseAndParcelaId(String name, Long parcelaId);
     List<Sensor> findAllByNameContainingIgnoreCaseAndTipoEqualsAndParcelaId(String name, TipoSensor tipo, Long parcelaId);
 
+    Optional<Sensor> findByCodigoIgnoreCase(String codigo);
+
 
 }
