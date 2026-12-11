@@ -88,4 +88,12 @@ public class SensorServiceImpl implements SensorService {
         return sensorRepository.findAllParaLecturas();
     }
 
+    //Método para comprobar si un código de sensor ya está en uso
+    @Override
+    public boolean codigoEnUso(String codigo, Long id) {
+        return sensorRepository.findByCodigoIgnoreCase(codigo)
+                .map(sensorExistente -> !sensorExistente.getId().equals(id))
+                .orElse(false);
+    }
+
 }

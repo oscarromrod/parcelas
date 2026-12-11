@@ -13,4 +13,6 @@ public interface SensorService {
     void saveSensor(Sensor sensor);
     void deleteSensorById(Long id);
     List<Sensor> getAllSensorsForLecturas();
+    //Método para comprobar si un código de sensor ya está en uso
+    boolean codigoEnUso(String codigo, Long id);
 }

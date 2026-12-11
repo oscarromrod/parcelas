@@ -108,6 +108,10 @@ public class SensorController {
                              BindingResult resultado,
                              @RequestParam(defaultValue = "false") boolean parcelaFija,
                              Model model) {
+        if (sensorService.codigoEnUso(sensor.getCodigo(), sensor.getId())) {
+            resultado.rejectValue("codigo", "sensor.codigo.duplicado", "Ya existe un sensor con ese código"
+            );
+        }
 
         if (resultado.hasErrors()) {
             model.addAttribute("tipos", TipoSensor.values());
