@@ -20,7 +20,8 @@ public interface ProduccionRepository extends JpaRepository<Produccion, Long> {
     List<Produccion> findAllByCalidadOrderByFechaRecoleccionDesc(Calidad calidad);
 
     @EntityGraph(attributePaths = "parcela")
-    List<Produccion> findAllByProductoAndCalidadOrderByFechaRecoleccionDesc(Producto producto, Calidad calidad);
+    List<Produccion> findAllByProductoAndCalidadOrderByFechaRecoleccionDesc(
+            Producto producto, Calidad calidad);
 
     @EntityGraph(attributePaths = "parcela")
     List<Produccion> findTop5ByOrderByFechaRecoleccionDesc();
@@ -35,8 +36,10 @@ public interface ProduccionRepository extends JpaRepository<Produccion, Long> {
     List<Produccion> findAllByCalidadAndParcelaIdOrderByFechaRecoleccionDesc(Calidad calidad, Long parcelaId);
 
     @EntityGraph(attributePaths = "parcela")
-    List<Produccion> findAllByProductoAndCalidadAndParcelaIdOrderByFechaRecoleccionDesc(Producto producto, Calidad calidad, Long parcelaId);
+    List<Produccion> findAllByProductoAndCalidadAndParcelaIdOrderByFechaRecoleccionDesc(
+            Producto producto, Calidad calidad, Long parcelaId);
 
+    // Conteos usados por los indicadores y por la protección del borrado de parcelas.
     long countByCalidad(Calidad calidad);
     long countByParcelaId(Long parcelaId);
 

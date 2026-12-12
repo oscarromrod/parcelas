@@ -8,8 +8,13 @@ import java.util.List;
 
 public interface ParcelaRepository extends JpaRepository<Parcela, Long> {
 
+    // Búsquedas parciales por nombre, con o sin filtro de tipo de cultivo.
     public List<Parcela> findAllByNombreContainingIgnoreCase(String nombre);
-    public List<Parcela> findAllByNombreContainingIgnoreCaseAndTipoCultivoEquals(String nombre, TipoCultivo tipoCultivo);
+
+    public List<Parcela> findAllByNombreContainingIgnoreCaseAndTipoCultivoEquals(
+            String nombre, TipoCultivo tipoCultivo);
+
+    // Devuelve las parcelas ordenadas alfabéticamente por nombre.
     public List<Parcela> findAllByOrderByNombreAsc();
 
 }
