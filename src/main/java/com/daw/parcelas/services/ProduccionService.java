@@ -7,7 +7,7 @@ import com.daw.parcelas.model.Produccion;
 import java.util.List;
 
 public interface ProduccionService {
-    List<Produccion> buscarPorProductoYCalidad(Producto producto, Calidad calidad);
+    List<Produccion> buscarPorProductoYCalidad(Producto producto, Calidad calidad, Long parcelaId);
     Produccion buscarPorId(Long id);
     Produccion guardar(Produccion produccion);
     void eliminar(Long id);

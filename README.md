@@ -20,6 +20,7 @@ Aplicación web para la gestión de parcelas, sensores y producciones agrícolas
 - **Producciones:** listado con filtros por producto y calidad, ordenado por fecha descendente; ficha, alta, edición y eliminación.
 - Formularios con validación en servidor y en el navegador.
 - Interfaz adaptable y modo oscuro con preferencia guardada en el navegador.
+- **Lecturas:** listado paginado de 20 registros, con filtros combinables por sensor y fechas. La tabla muestra fecha, sensor y valor con su unidad; las lecturas no tienen alta, edición ni borrado.
 
 ## Rutas disponibles
 
@@ -42,6 +43,7 @@ Aplicación web para la gestión de parcelas, sensores y producciones agrícolas
 | Alta de producción | `GET /producciones/nueva` y `POST /producciones` |
 | Edición de producción | `GET /producciones/editar/{id}` y `POST /producciones` |
 | Eliminar producción | `POST /producciones/{id}/eliminar` |
+| Listado de lecturas | `GET /lecturas` (filtros opcionales: `sensor`, `desde` y `hasta`; admite paginación) |
 
 ## Ejecución local
 
@@ -86,13 +88,20 @@ src/main/resources/
 ├── static/
 │   ├── css/
 │   └── js/
-└── templates/
-    ├── error/
-    ├── fragments/
-    ├── parcelas/
-    ├── producciones/
-    └── sensores/
+├── templates/
+│   ├── error/
+│   ├── fragments/
+│   ├── lecturas/
+│   ├── parcelas/
+│   ├── producciones/
+│   └── sensores/
 ```
 
 ## Interfaz y asistencia de IA
 La interfaz está creada con Bootstrap y estilos propios. GitHub Copilot se utilizó como apoyo para revisar requisitos, resolver dudas de implementación y mejorar documentación y comentarios.
+
+## Generación de lecturas y asistencia de IA
+
+Al iniciar la aplicación, `LecturaDataInitializer`, que implementa `CommandLineRunner`, llama a `LecturaInicialService`. El servicio comprueba que no haya lecturas existentes y, si las hay, no genera otras. Si la tabla está vacía, crea 1.000 lecturas, las asigna rotativamente a los sensores y las guarda en la base de datos con `saveAll`. Las fechas se generan en intervalos de 30 minutos por sensor.
+
+GitHub Copilot ayudó con la generación de las lecturas iniciales.

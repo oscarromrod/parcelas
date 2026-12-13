@@ -81,7 +81,9 @@
 
                             <button type="button" class="btn btn-sm btn-outline-danger"
                                     data-bs-toggle="modal" data-bs-target="#modalEliminar"
-                                    th:data-url="@{/parcelas/{id}/eliminar(id=${p.id})}">
+                                    th:data-url="@{/parcelas/{id}/eliminar(id=${p.id})}"
+                                    th:disabled="${!#lists.isEmpty(p.sensores) or !#lists.isEmpty(p.producciones)}"
+                                    title="No se puede eliminar una parcela con sensores o producciones">
                                 Eliminar
                             </button>
                         </div>

@@ -3,6 +3,8 @@ package com.daw.parcelas.controller;
 
 
 import com.daw.parcelas.model.Sensor;
+import com.daw.parcelas.services.LecturaService;
+import com.daw.parcelas.services.ParcelaService;
 import com.daw.parcelas.model.TipoSensor;
 import com.daw.parcelas.services.SensorService;
 import jakarta.validation.Valid;
@@ -16,24 +18,32 @@ import org.springframework.web.bind.annotation.*;
 public class SensorController {
 
     private final SensorService sensorService;
+    private final ParcelaService parcelaService;
+    private final LecturaService lecturaService;
 
-    public SensorController(SensorService sensorService) {
+    public SensorController(SensorService sensorService, ParcelaService parcelaService, LecturaService lecturaService) {
         this.sensorService = sensorService;
+        this.parcelaService = parcelaService;
+        this.lecturaService = lecturaService;
     }
 
-    // Conserva en el modelo los resultados y filtros del listado.
+    // Muestra todos los sensores, con la opción de filtrar por nombre, tipo y parcela.
     @GetMapping
     public String getAllSensors(@RequestParam (required = false) String q,
-                                @RequestParam (required = false) String tipo, Model model) {
+                                @RequestParam (required = false) String tipo,
+                                @RequestParam (required = false) Long parcelaId,
+                                Model model) {
         if (q == null) q = "";
         if (tipo == null) tipo = "TODOS";
 
-        var sensors = sensorService.getAllSensorsByNameAndTipo(q, tipo);
+        var sensors = sensorService.getAllSensorsByNameAndTipo(q, tipo, parcelaId);
         model.addAttribute("sensors", sensors);
         var tipos = TipoSensor.values();
         model.addAttribute("tipos", tipos);
         model.addAttribute("q", q);
         model.addAttribute("tipo", tipo);
+        model.addAttribute("parcelaId", parcelaId);
+        model.addAttribute("parcelas", parcelaService.listarTodas());
         return "sensores/lista";
     }
 
@@ -46,20 +56,31 @@ public class SensorController {
         return "sensores/lista";
     }
 
-    // Carga el sensor solicitado para mostrar su ficha.
+    // Carga la ficha del sensor con el número de lecturas y la última lectura disponible, siendo null si no hay lecturas.
     @GetMapping("/{id}")
     public String getSensorById(@PathVariable Long id, Model model) {
         var sensor = sensorService.getSensorById(id);
         model.addAttribute("sensor", sensor);
+        model.addAttribute("numeroLecturas", lecturaService.contarLecturasPorSensor(id));
+        model.addAttribute("ultimaLectura", lecturaService.ultimaPorSensor(id).orElse(null));
         return "sensores/detalle";
     }
 
-    // Proporciona un objeto vacío y los tipos disponibles para el alta.
+    // Muestra el formulario para crear un nuevo sensor, con la opción de asociarlo a una parcela.
     @GetMapping("/new")
-    public String newSensor(Model model) {
-        var tipos = TipoSensor.values();
-        model.addAttribute("tipos", tipos);
-        model.addAttribute("sensor", new Sensor());
+    public String newSensor(@RequestParam (name = "parcela", required = false)
+                                Long parcelaId, Model model) {
+        var sensor = new Sensor();
+
+        // Si se proporciona un ID de parcela, se asocia el sensor a esa parcela.
+        if (parcelaId != null) {
+            sensor.setParcela(parcelaService.buscarPorId(parcelaId));
+        }
+
+        model.addAttribute("tipos", TipoSensor.values());
+        model.addAttribute("sensor", sensor);
+        model.addAttribute("parcelas", parcelaService.listarTodas());
+        model.addAttribute("parcelaFija", parcelaId != null); // Indica si la parcela está fijada para que el usuario no pueda cambiarla.
         return "sensores/formulario";
     }
 
@@ -67,19 +88,38 @@ public class SensorController {
     @GetMapping("/update/{id}")
     public String updateSensor(@PathVariable Long id, Model model) {
         var sensor = sensorService.getSensorById(id);
-        var tipos = TipoSensor.values();
-        model.addAttribute("tipos", tipos);
+        model.addAttribute("tipos", TipoSensor.values());
         model.addAttribute("sensor", sensor);
+        model.addAttribute("parcelas", parcelaService.listarTodas());
+        model.addAttribute("parcelaFija", false); // En la edición, el usuario puede cambiar la parcela asociada.
         return "sensores/formulario";
     }
 
-    // Ante errores de validación vuelve al formulario con los tipos disponibles.
+    // Redirige al listado de lecturas filtrado por el sensor indicado.
+    @GetMapping("/{id}/lecturas")
+    public String lecturas(@PathVariable Long id) {
+        sensorService.getSensorById(id);
+        return "redirect:/lecturas?sensor=" + id; // Redirige al listado de lecturas filtrado por el sensor indicado.
+    }
+
+    // Guarda un nuevo sensor o actualiza uno existente, validando los datos y mostrando errores si los hay.
     @PostMapping("/save")
-    public String saveSensor(@Valid @ModelAttribute("sensor") Sensor sensor, BindingResult resultado, Model model) {
+    public String saveSensor(@Valid @ModelAttribute("sensor") Sensor sensor,
+                             BindingResult resultado,
+                             @RequestParam(defaultValue = "false") boolean parcelaFija,
+                             Model model) {
+        if (sensorService.codigoEnUso(sensor.getCodigo(), sensor.getId())) {
+            resultado.rejectValue("codigo", "sensor.codigo.duplicado", "Ya existe un sensor con ese código"
+            );
+        }
+
         if (resultado.hasErrors()) {
             model.addAttribute("tipos", TipoSensor.values());
+            model.addAttribute("parcelas", parcelaService.listarTodas());
+            model.addAttribute("parcelaFija", parcelaFija && sensor.getParcela() != null);
             return "sensores/formulario";
         }
+
         sensorService.saveSensor(sensor);
         return "redirect:/sensors";
     }

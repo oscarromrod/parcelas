@@ -5,9 +5,15 @@ spring:
     url: "${SPRING_DATASOURCE_URL:jdbc:mariadb://localhost:3306/ejemplo}"
     username: "${SPRING_DATASOURCE_USERNAME:usuario}"
     password: "${SPRING_DATASOURCE_PASSWORD:usuario}"
+
+  sql:
+    init:
+      mode: always
+
   jpa:
+    defer-datasource-initialization: true
     hibernate:
-      ddl-auto: update
+      ddl-auto: create-drop
     show-sql: true
     properties:
       hibernate:

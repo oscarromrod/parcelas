@@ -57,4 +57,45 @@
             </div>
         </div>
     </div>
+
+    <!-- PAGINACION -->
+    <nav th:fragment="paginacion(pagina, urlBase)"
+         th:if="${pagina.totalPages > 1}"
+         th:with="inicio=${pagina.number > 2 ? pagina.number - 2 : 0},
+              fin=${pagina.number + 2 < pagina.totalPages
+                   ? pagina.number + 2
+                   : pagina.totalPages - 1}"
+         aria-label="Paginación">
+
+        <ul class="pagination justify-content-center mt-3">
+            <li class="page-item" th:classappend="${pagina.first} ? 'disabled'">
+                <a class="page-link" th:href="@{${urlBase}(page=0)}">Primera</a>
+            </li>
+
+            <li class="page-item" th:classappend="${pagina.first} ? 'disabled'">
+                <a class="page-link"
+                   th:href="@{${urlBase}(page=${pagina.number > 0
+                   ? pagina.number - 1 : 0})}">Anterior</a>
+            </li>
+
+            <li class="page-item"
+                th:each="i : ${#numbers.sequence(inicio, fin)}"
+                th:classappend="${i == pagina.number} ? 'active'">
+                <a class="page-link"
+                   th:href="@{${urlBase}(page=${i})}"
+                   th:text="${i + 1}">1</a>
+            </li>
+
+            <li class="page-item" th:classappend="${pagina.last} ? 'disabled'">
+                <a class="page-link"
+                   th:href="@{${urlBase}(page=${pagina.last
+                   ? pagina.number : pagina.number + 1})}">Siguiente</a>
+            </li>
+
+            <li class="page-item" th:classappend="${pagina.last} ? 'disabled'">
+                <a class="page-link"
+                   th:href="@{${urlBase}(page=${pagina.totalPages - 1})}">Última</a>
+            </li>
+        </ul>
+    </nav>
 </html>

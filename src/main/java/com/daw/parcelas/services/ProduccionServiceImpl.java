@@ -6,10 +6,12 @@ import com.daw.parcelas.model.Producto;
 import com.daw.parcelas.model.Produccion;
 import com.daw.parcelas.repository.ProduccionRepository;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
 
 @Service
+@Transactional(readOnly = true)
 public class ProduccionServiceImpl implements ProduccionService {
 
     private final ProduccionRepository produccionRepository;
@@ -21,7 +23,25 @@ public class ProduccionServiceImpl implements ProduccionService {
     // Combina los filtros disponibles y conserva el orden por fecha descendente.
     @Override
     public List<Produccion> buscarPorProductoYCalidad(
-            Producto producto, Calidad calidad) {
+            Producto producto, Calidad calidad, Long parcelaId) {
+
+        if (producto != null && calidad != null && parcelaId != null) {
+            return produccionRepository
+                    .findAllByProductoAndCalidadAndParcelaIdOrderByFechaRecoleccionDesc(producto, calidad, parcelaId);
+        }
+
+        if (producto != null && parcelaId != null) {
+            return produccionRepository
+                    .findAllByProductoAndParcelaIdOrderByFechaRecoleccionDesc(producto, parcelaId);
+        }
+        if (calidad != null && parcelaId != null) {
+            return produccionRepository
+                    .findAllByCalidadAndParcelaIdOrderByFechaRecoleccionDesc(calidad, parcelaId);
+        }
+        if (parcelaId != null) {
+            return produccionRepository
+                    .findAllByParcelaIdOrderByFechaRecoleccionDesc(parcelaId);
+        }
 
         if (producto != null && calidad != null) {
             return produccionRepository
@@ -48,12 +68,14 @@ public class ProduccionServiceImpl implements ProduccionService {
 
     // Guarda una producción nueva o actualiza la existente si ya tiene identificador.
     @Override
+    @Transactional
     public Produccion guardar(Produccion produccion) {
         return produccionRepository.save(produccion);
     }
 
     // Elimina la producción indicada por su identificador.
     @Override
+    @Transactional
     public void eliminar(Long id) {
         produccionRepository.deleteById(id);
     }

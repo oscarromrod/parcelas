@@ -4,20 +4,26 @@ import com.daw.parcelas.exceptions.RecursoNoEncontradoException;
 import com.daw.parcelas.model.Parcela;
 import com.daw.parcelas.model.TipoCultivo;
 import com.daw.parcelas.repository.ParcelaRepository;
-import org.springframework.http.HttpStatus;
+import com.daw.parcelas.repository.ProduccionRepository;
+import com.daw.parcelas.repository.SensorRepository;
 import org.springframework.stereotype.Service;
-import org.springframework.web.server.ResponseStatusException;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
 
 @Service
+@Transactional(readOnly = true)
 public class ParcelaServiceImpl implements ParcelaService {
 
     private final ParcelaRepository parcelaRepository;
+    private final SensorRepository sensorRepository;
+    private final ProduccionRepository produccionRepository;
 
     //Constructor
-    public ParcelaServiceImpl(ParcelaRepository parcelaRepository) {
+    public ParcelaServiceImpl(ParcelaRepository parcelaRepository, SensorRepository sensorRepository, ProduccionRepository produccionRepository) {
         this.parcelaRepository = parcelaRepository;
+        this.sensorRepository = sensorRepository;
+        this.produccionRepository = produccionRepository;
     }
 
     //Devuelve todas las parcelas
@@ -45,16 +51,27 @@ public class ParcelaServiceImpl implements ParcelaService {
 
     //Guardar parcela
     @Override
+    @Transactional
     public Parcela guardar(Parcela parcela) {
         return parcelaRepository.save(parcela);
     }
 
     //Eliminar parcela
     @Override
+    @Transactional
     public void eliminar(Long id) {
-        parcelaRepository.deleteById(id);
-    }
+        Parcela parcela = buscarPorId(id);
+        long sensores = sensorRepository.countByParcelaId(id);
+        long producciones = produccionRepository.countByParcelaId(id);
 
+        // La parcela solo se puede eliminar cuando no quedan entidades asociadas.
+        if (sensores > 0 || producciones > 0) {
+            throw new IllegalStateException(
+                    "No se puede eliminar «%s»: tiene %d sensor(es) y %d producción(es) asociados"
+                            .formatted(parcela.getNombre(), sensores, producciones));
+        }
+        parcelaRepository.delete(parcela);
+    }
     //Calcula la superficie total de todas las parcelas
     @Override
     public double superficieTotal() {
@@ -64,6 +81,7 @@ public class ParcelaServiceImpl implements ParcelaService {
                 .sum();
     }
 
+    // Cuenta el número total de parcelas
     @Override
     public long contar() {
         return parcelaRepository.count();
