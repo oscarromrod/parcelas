@@ -79,6 +79,7 @@ public class SensorServiceImpl implements SensorService {
     @Transactional
     public void deleteSensorById(Long id) {
         Sensor sensor = getSensorById(id);
+        // Se borran primero las lecturas dependientes dentro de la misma transacción.
         lecturaRepository.borrarPorSensor(id);
         sensorRepository.delete(sensor);
     }
@@ -88,7 +89,7 @@ public class SensorServiceImpl implements SensorService {
         return sensorRepository.findAllParaLecturas();
     }
 
-    //Método para comprobar si un código de sensor ya está en uso
+    // Al editar se excluye el propio sensor de la búsqueda de códigos duplicados.
     @Override
     public boolean codigoEnUso(String codigo, Long id) {
         return sensorRepository.findByCodigoIgnoreCase(codigo)

@@ -64,6 +64,7 @@ public class ParcelaServiceImpl implements ParcelaService {
         long sensores = sensorRepository.countByParcelaId(id);
         long producciones = produccionRepository.countByParcelaId(id);
 
+        // La parcela solo se puede eliminar cuando no quedan entidades asociadas.
         if (sensores > 0 || producciones > 0) {
             throw new IllegalStateException(
                     "No se puede eliminar «%s»: tiene %d sensor(es) y %d producción(es) asociados"

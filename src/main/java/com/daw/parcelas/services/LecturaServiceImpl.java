@@ -6,10 +6,9 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 
-import java.util.List;
-
 import java.time.LocalDate;
 import java.time.LocalDateTime;
+import java.util.List;
 import java.util.Optional;
 
 @Service
@@ -45,6 +44,7 @@ public class LecturaServiceImpl implements LecturaService {
             return Page.empty(pageable);
         }
 
+        // El límite final exclusivo incluye todas las horas del día seleccionado como "hasta".
         LocalDateTime inicio = desde == null ? null : desde.atStartOfDay();
         LocalDateTime finExclusivo =
                 hasta == null ? null : hasta.plusDays(1).atStartOfDay();

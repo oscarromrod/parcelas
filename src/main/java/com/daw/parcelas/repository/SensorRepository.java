@@ -24,6 +24,8 @@ public interface SensorRepository extends JpaRepository<Sensor, Long> {
     // no se añade EntityGraph para estos métodos ya que no es necesario cargar la parcela asociada de forma eficiente
     public List<Sensor> findByParcelaIdOrderByCodigoAsc(Long parcelaId); // Método para obtener todos los sensores asociados a una parcela específica, ordenados por código de forma ascendente
     public long countByParcelaId(Long parcelaId); // Método para contar el número de sensores asociados a una parcela específica
+
+    @EntityGraph(attributePaths = "parcela")
     @Query("SELECT s FROM sensors s ORDER BY s.codigo")
     List<Sensor> findAllParaLecturas();
 
@@ -31,9 +33,10 @@ public interface SensorRepository extends JpaRepository<Sensor, Long> {
     List<Sensor> findAllByNameContainingIgnoreCaseAndParcelaId(String name, Long parcelaId);
 
     @EntityGraph(attributePaths = "parcela")
-    List<Sensor> findAllByNameContainingIgnoreCaseAndTipoEqualsAndParcelaId(String name, TipoSensor tipo, Long parcelaId);
+    List<Sensor> findAllByNameContainingIgnoreCaseAndTipoEqualsAndParcelaId(
+            String name, TipoSensor tipo, Long parcelaId);
 
+    // Búsqueda por código sin distinguir mayúsculas y minúsculas.
     Optional<Sensor> findByCodigoIgnoreCase(String codigo);
-
 
 }

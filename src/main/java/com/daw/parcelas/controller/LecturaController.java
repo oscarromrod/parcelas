@@ -26,18 +26,24 @@ public class LecturaController {
         this.sensorService = sensorService;
     }
 
+    // Los parámetros de fecha son opcionales; Pageable aplica por defecto 20 filas y fecha descendente.
     @GetMapping("/lecturas")
-    public String listar(@RequestParam(required = false) Long sensor,
-                         @RequestParam(required = false)
-                         @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate desde,
-                         @RequestParam(required = false)
-                             @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate hasta,
-                         @PageableDefault(size = 20, sort = "fechaHora", direction = Sort.Direction.DESC) Pageable pageable, Model model){
-
+    public String listar(
+            @RequestParam(required = false) Long sensor,
+            @RequestParam(required = false)
+            @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate desde,
+            @RequestParam(required = false)
+            @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate hasta,
+            @PageableDefault(
+                    size = 20,
+                    sort = "fechaHora",
+                    direction = Sort.Direction.DESC) Pageable pageable,
+            Model model) {
         boolean rangoInvalido = desde != null && hasta != null && desde.isAfter(hasta);
 
         Page<?> lecturas = lecturaService.buscar(sensor, desde, hasta, pageable);
 
+        // Se conservan en el modelo los filtros para volver a mostrarlos y mantenerlos al paginar.
         model.addAttribute("lecturas", lecturas);
         model.addAttribute("sensores", sensorService.getAllSensorsForLecturas());
         model.addAttribute("sensorSel", sensor);

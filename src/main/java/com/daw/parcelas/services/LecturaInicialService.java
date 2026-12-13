@@ -26,6 +26,7 @@ public class LecturaInicialService {
 
     @Transactional
     public int generarSiNoExisten() {
+        // Evita duplicar los datos de ejemplo cuando la aplicación vuelve a arrancar.
         if (lecturaRepository.count() > 0) {
             return 0;
         }
@@ -38,6 +39,7 @@ public class LecturaInicialService {
         List<Lectura> lecturas = new ArrayList<>();
         LocalDateTime ahora = LocalDateTime.now();
 
+        // Se reparten 1.000 lecturas en rotación; cada sensor avanza en intervalos de 30 minutos.
         for (int i = 0; i < 1000; i++) {
             Sensor sensor = sensores.get(i % sensores.size());
             int posicionDelSensor = i / sensores.size();

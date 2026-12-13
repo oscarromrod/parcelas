@@ -24,7 +24,7 @@
                                 <option th:each="s : ${sensores}"
                                         th:value="${s.id}"
                                         th:selected="${sensorSel != null and s.id == sensorSel}"
-                                        th:text="${s.name}">
+                                        th:text="${s.codigo + ' · ' + s.name + ' · ' + s.parcela.nombre}">
                                     Sensor
                                 </option>
                             </select>
@@ -73,7 +73,7 @@
                         </tr>
                         </thead>
                         <tbody>
-                        <tr th:if="${lecturas.empty}">
+                        <tr th:if="${#lists.isEmpty(lecturas.content)}">
                             <td colspan="4" class="text-center text-secondary">
                                 No hay lecturas para mostrar.
                             </td>
@@ -88,7 +88,7 @@
                             </td>
                             <td>
                                 <a th:href="@{/sensors/{id}(id=${lectura.sensor.id})}"
-                                   th:text="|${lectura.sensor.codigo} · ${lectura.sensor.name}|">
+                                   th:text="${lectura.sensor.codigo + ' · ' + lectura.sensor.name}">
                                     Sensor
                                 </a>
                             </td>
@@ -110,7 +110,9 @@
                                      + lecturas.numberOfElements}">
                     Mostrando <strong th:text="${primera}">1</strong>–<strong
                         th:text="${ultima}">20</strong> de
-                    <strong th:text="${lecturas.totalElements}">1000</strong>
+                    <strong th:text="${#numbers.formatInteger(lecturas.totalElements, 1, 'POINT')}">
+                        1.000
+                    </strong>
                     lecturas
                 </div>
             </div>

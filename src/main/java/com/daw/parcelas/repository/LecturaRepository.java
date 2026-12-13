@@ -15,6 +15,8 @@ import java.util.Optional;
 
 public interface LecturaRepository extends JpaRepository<Lectura, Long> {
 
+    // Devuelve la página solicitada, el total filtrado y el sensor asociado para la vista.
+    // El límite superior de fecha es exclusivo; el servicio lo recibe al inicio del día siguiente.
     @EntityGraph(attributePaths = "sensor")
     @Query(
             value = """
@@ -37,12 +39,16 @@ public interface LecturaRepository extends JpaRepository<Lectura, Long> {
             Pageable pageable
     );
 
+    // Elimina en bloque las lecturas asociadas antes de borrar su sensor.
     @Modifying
     @Query("DELETE FROM Lectura l WHERE l.sensor.id = :sensorId")
     int borrarPorSensor(@Param("sensorId") Long sensorId);
 
+    // Consultas auxiliares para obtener la última lectura, contar o listar por sensor.
     Optional<Lectura> findFirstBySensorIdOrderByFechaHoraDesc(Long sensorId);
+
     long countBySensorId(Long sensorId);
-    List<Lectura> findBySensorIdOrderByFechaHoraDesc(Long sensorId); // Método para obtener todas las lecturas de un sensor específico, ordenadas por fecha y hora descendente
+
+    List<Lectura> findBySensorIdOrderByFechaHoraDesc(Long sensorId);
 
 }
