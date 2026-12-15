@@ -2,6 +2,8 @@ package com.daw.parcelas.services;
 
 import com.daw.parcelas.exceptions.RecursoNoEncontradoException;
 import com.daw.parcelas.model.Parcela;
+import com.daw.parcelas.model.Produccion;
+import com.daw.parcelas.model.Sensor;
 import com.daw.parcelas.model.TipoCultivo;
 import com.daw.parcelas.repository.ParcelaRepository;
 import com.daw.parcelas.repository.ProduccionRepository;
@@ -85,6 +87,21 @@ public class ParcelaServiceImpl implements ParcelaService {
     @Override
     public long contar() {
         return parcelaRepository.count();
+    }
+
+    @Override
+    public List<Long> findIdsConDependencias(List<Long> ids) {
+        return parcelaRepository.findIdsConDependencias(ids);
+    }
+
+    @Override
+    public List<Sensor> sensoresDeParcela(Long id) {
+        return sensorRepository.findByParcelaIdOrderByCodigoAsc(id);
+    }
+
+    @Override
+    public List<Produccion> produccionesDeParcela(Long id) {
+        return produccionRepository.findAllByParcelaIdOrderByFechaRecoleccionDesc(id);
     }
 
 }
