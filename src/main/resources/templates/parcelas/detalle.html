@@ -67,11 +67,11 @@
             <h2 class="h5 mb-0">Sensores instalados</h2>
         </div>
         <div class="card-body">
-            <p th:if="${#lists.isEmpty(parcela.sensores)}" class="text-secondary mb-0">
+            <p th:if="${#lists.isEmpty(sensores)}" class="text-secondary mb-0">
                 Esta parcela no tiene sensores instalados.
             </p>
 
-            <div th:unless="${#lists.isEmpty(parcela.sensores)}" class="table-responsive">
+            <div th:unless="${#lists.isEmpty(sensores)}" class="table-responsive">
                 <table class="table table-hover align-middle mb-0">
                     <thead>
                     <tr>
@@ -81,7 +81,7 @@
                     </tr>
                     </thead>
                     <tbody>
-                    <tr th:each="sensor : ${parcela.sensores}">
+                    <tr th:each="sensor : ${sensores}">
                         <td>
                             <a th:href="@{/sensors/{id}(id=${sensor.id})}"
                                th:text="${sensor.codigo}">Código</a>
@@ -105,11 +105,11 @@
             <h2 class="h5 mb-0">Producciones</h2>
         </div>
         <div class="card-body">
-            <p th:if="${#lists.isEmpty(parcela.producciones)}" class="text-secondary mb-0">
+            <p th:if="${#lists.isEmpty(producciones)}" class="text-secondary mb-0">
                 Esta parcela no tiene producciones registradas.
             </p>
 
-            <div th:unless="${#lists.isEmpty(parcela.producciones)}" class="table-responsive">
+            <div th:unless="${#lists.isEmpty(producciones)}" class="table-responsive">
                 <table class="table table-hover align-middle mb-0">
                     <thead>
                     <tr>
@@ -120,7 +120,7 @@
                     </tr>
                     </thead>
                     <tbody>
-                    <tr th:each="produccion : ${parcela.producciones}">
+                    <tr th:each="produccion : ${producciones}">
                         <td th:text="${#temporals.format(produccion.fechaRecoleccion, 'dd/MM/yyyy')}">
                             21/10/2026
                         </td>

@@ -9,6 +9,7 @@ import org.springframework.ui.Model;
 import org.springframework.validation.BindingResult;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
+import java.util.List;
 
 @Controller
 @RequestMapping("/parcelas")
@@ -33,6 +34,9 @@ public class ParcelaController {
         var parcelas = parcelaService.buscarPorNombreYTipo(q, tipo);
 
         model.addAttribute("parcelas", parcelas);
+        var ids = parcelas.stream().map(Parcela::getId).toList();
+        model.addAttribute("parcelasConDependencias",
+                ids.isEmpty() ? List.of() : parcelaService.findIdsConDependencias(ids));
         model.addAttribute("superficieTotal", parcelaService.superficieTotal());
         model.addAttribute("tipos", TipoCultivo.values());
         model.addAttribute("q", q);
@@ -45,6 +49,8 @@ public class ParcelaController {
     public String detalle(@PathVariable Long id, Model model) {
         var parcela = parcelaService.buscarPorId(id);
         model.addAttribute("parcela", parcela);
+        model.addAttribute("sensores", parcelaService.sensoresDeParcela(id));
+        model.addAttribute("producciones", parcelaService.produccionesDeParcela(id));
         return "parcelas/detalle";
     }
 

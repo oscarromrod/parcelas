@@ -41,10 +41,4 @@ public class Parcela {
     @Enumerated(EnumType.STRING)
     @NotNull(message = "{parcela.tipo.obligatorio}")
     private TipoCultivo tipoCultivo;
-
-    @OneToMany(mappedBy = "parcela")
-    private List<Sensor> sensores = new ArrayList<>();
-
-    @OneToMany(mappedBy = "parcela")
-    private List<Produccion> producciones = new ArrayList<>();
 }
