@@ -41,4 +41,8 @@ public class Parcela {
     @Enumerated(EnumType.STRING)
     @NotNull(message = "{parcela.tipo.obligatorio}")
     private TipoCultivo tipoCultivo;
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "usuario_id", nullable = false)
+    private Usuario usuario;
 }
