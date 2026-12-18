@@ -1,11 +1,11 @@
-INSERT INTO parcelas (id, nombre, ubicacion, superficie, tipo_cultivo) VALUES
-                                                                           (1, 'Los Llanos', 'Antas', 12.50, 'OLIVAR'),
-                                                                           (2, 'El Almendral', 'Tabernas', 8.25, 'ALMENDRO'),
-                                                                           (3, 'La Ballabona', 'Antas', 4.10, 'VINEDO'),
-                                                                           (4, 'La Huerta', 'Huércal-Overa', 3.75, 'CITRICOS'),
-                                                                           (5, 'El Pistachero', 'Sorbas', 6.80, 'PISTACHO'),
-                                                                           (6, 'Tomates del Sur', 'Níjar', 5.20, 'TOMATES'),
-                                                                           (7, 'El Pimiento', 'Pulpí', 3.40, 'PIMIENTOS');
+INSERT INTO parcelas (id, nombre, ubicacion, superficie, tipo_cultivo, usuario_id) VALUES
+                                                                           (1, 'Los Llanos', 'Antas', 12.50, 'OLIVAR', 1),
+                                                                           (2, 'El Almendral', 'Tabernas', 8.25, 'ALMENDRO', 1),
+                                                                           (3, 'La Ballabona', 'Antas', 4.10, 'VINEDO', 1),
+                                                                           (4, 'La Huerta', 'Huércal-Overa', 3.75, 'CITRICOS', 1),
+                                                                           (5, 'El Pistachero', 'Sorbas', 6.80, 'PISTACHO', 1),
+                                                                           (6, 'Tomates del Sur', 'Níjar', 5.20, 'TOMATES', 1),
+                                                                           (7, 'El Pimiento', 'Pulpí', 3.40, 'PIMIENTOS', 1);
 
 INSERT INTO sensors (
     id, name, model, tipo_sensor, unidad_medida, estado,

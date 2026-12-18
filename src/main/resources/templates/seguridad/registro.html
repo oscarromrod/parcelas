@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+
+<head th:replace="~{fragments/layout :: head('Panel')}"></head>
+<body>
+
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
+
+<div class="d-flex">
+    <aside th:replace="~{fragments/layout :: sidebar('dashboard')}"></aside>
+
+    <main class="app-main flex-grow-1 p-3 p-lg-4">
+
+        <div class="row g-3">
+            <h1>Nuevo usuario</h1>
+            <form th:action="@{/registro}" th:object="${registro}" method="post" class="formulario" novalidate>
+                <div class="mb-3 mt-6">
+                    <label for="username" class="form-label">Nombre de usuario</label>
+                    <input type="text" th:field="*{username}" autocomplete="username" class="form-control">
+                    <p class="text-danger" th:if="${#fields.hasErrors('username')}" th:errors="*{username}">Error</p>
+                </div>
+
+                <div class="mb-3 mt-6">
+                    <label for="nombre" class="form-label">Nombre completo</label>
+                    <input type="text" th:field="*{nombre}" autocomplete="name" class="form-control">
+                    <p class="text-danger" th:if="${#fields.hasErrors('nombre')}" th:errors="*{nombre}">Error</p>
+                </div>
+
+                <div class="mb-3 mt-6">
+                    <label for="password" class="form-label">Contraseña</label>
+                    <!-- th:field en un password NO repinta el valor: mejor así -->
+                    <input type="password" th:field="*{password}" autocomplete="new-password" class="form-control">
+                    <p class="text-danger" th:if="${#fields.hasErrors('password')}" th:errors="*{password}">Error</p>
+                </div>
+
+                <div class="mb-3 mt-6">
+                    <label for="confirmacion" class="form-label">Repite la contraseña</label>
+                    <input type="password" th:field="*{confirmacion}"  autocomplete="new-password" class="form-control">
+                    <p class="text-danger" th:if="${#fields.hasErrors('confirmacion')}" th:errors="*{confirmacion}">Error</p>
+                </div>
+                <button type="submit" class="boton">Crear cuenta</button>
+            </form>
+
+            <p class="ayuda">¿Ya tienes cuenta? <a th:href="@{/login}">Inicia sesión</a></p>
+        </div>
+
+        <footer th:replace="~{fragments/layout :: footer}"></footer>
+    </main>
+</div>
+
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+</body>
+</html>

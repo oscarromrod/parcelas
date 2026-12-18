@@ -18,7 +18,7 @@ public class SecurityConfig {
                 // 1. Autorización por URL: la primera regla que encaja gana, por eso lo general va al final
                 .authorizeHttpRequests(auth -> auth
                         .requestMatchers("/", "/login", "/registro", "/acceso-denegado", "/error").permitAll()
-                        .requestMatchers("/css/**", "/img/**", "/favicon.ico").permitAll()
+                        .requestMatchers("/css/**", "/js/**", "/img/**", "/favicon.ico").permitAll()
                         .requestMatchers("/admin/**").hasRole("ADMIN")
                         .anyRequest().authenticated()
                 )

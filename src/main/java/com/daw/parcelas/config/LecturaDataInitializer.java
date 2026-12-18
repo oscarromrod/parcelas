@@ -2,9 +2,11 @@ package com.daw.parcelas.config;
 
 import com.daw.parcelas.services.LecturaInicialService;
 import org.springframework.boot.CommandLineRunner;
+import org.springframework.core.annotation.Order;
 import org.springframework.stereotype.Component;
 
 @Component
+@Order(3)
 public class LecturaDataInitializer implements CommandLineRunner {
 
     private final LecturaInicialService lecturaInicialService;
