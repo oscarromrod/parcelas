@@ -11,10 +11,12 @@ import java.util.List;
 public interface ParcelaRepository extends JpaRepository<Parcela, Long> {
 
     // Búsquedas parciales por nombre, con o sin filtro de tipo de cultivo.
-    public List<Parcela> findAllByNombreContainingIgnoreCase(String nombre);
+    public List<Parcela> findAllByNombreContainingIgnoreCaseAndUsuarioId(String nombre, Long userId);
 
-    public List<Parcela> findAllByNombreContainingIgnoreCaseAndTipoCultivoEquals(
-            String nombre, TipoCultivo tipoCultivo);
+    public List<Parcela> findAllByNombreContainingIgnoreCaseAndTipoCultivoEqualsAndUsuarioId(
+            String nombre, TipoCultivo tipoCultivo, Long userId);
+
+    public List<Parcela> findAllByUsuarioId(Long userId);
 
     // Devuelve las parcelas ordenadas alfabéticamente por nombre.
     public List<Parcela> findAllByOrderByNombreAsc();
@@ -27,4 +29,5 @@ public interface ParcelaRepository extends JpaRepository<Parcela, Long> {
     """)
     List<Long> findIdsConDependencias(@Param("ids") List<Long> ids);
 
+    public boolean existsByIdAndUsuarioUsername(Long id, String usuarioUsername);
 }

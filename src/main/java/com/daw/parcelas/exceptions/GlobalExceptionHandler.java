@@ -1,6 +1,7 @@
 package com.daw.parcelas.exceptions;
 
 import org.springframework.http.HttpStatus;
+import org.springframework.security.access.AccessDeniedException;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.ControllerAdvice;
 import org.springframework.web.bind.annotation.ExceptionHandler;
@@ -37,5 +38,10 @@ public class GlobalExceptionHandler {
         model.addAttribute("mensaje", "Ha ocurrido un error inesperado.");
         model.addAttribute("codigo", 500);
         return "error/pagina-error";
+    }
+
+    @ExceptionHandler(AccessDeniedException.class)
+    public void relanzar(AccessDeniedException ex) throws AccessDeniedException{
+        throw ex;
     }
 }
