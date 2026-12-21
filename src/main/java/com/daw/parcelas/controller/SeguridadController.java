@@ -2,6 +2,8 @@ package com.daw.parcelas.controller;
 
 import com.daw.parcelas.dto.RegistroForm;
 import com.daw.parcelas.services.UsuarioService;
+import jakarta.servlet.RequestDispatcher;
+import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.Valid;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
@@ -9,6 +11,7 @@ import org.springframework.validation.BindingResult;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 @Controller
@@ -25,9 +28,11 @@ public class SeguridadController {
         return "seguridad/login";
     }
 
-    @GetMapping("/acceso-denegado")
-    public String accesoDenegado() {
-        return "seguridad/acceso-denegado";
+    @RequestMapping("/acceso-denegado")
+    public String accesoDenegado(HttpServletRequest request, Model model) {
+        String rutaOriginal = (String) request.getAttribute(RequestDispatcher.FORWARD_REQUEST_URI);
+        model.addAttribute("path", rutaOriginal != null ? rutaOriginal : request.getRequestURI());
+        return "error/acceso-denegado";
     }
 
     @GetMapping("/registro")

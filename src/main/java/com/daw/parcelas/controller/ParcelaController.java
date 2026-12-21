@@ -2,13 +2,19 @@ package com.daw.parcelas.controller;
 
 import com.daw.parcelas.model.Parcela;
 import com.daw.parcelas.model.TipoCultivo;
+import com.daw.parcelas.model.Usuario;
+import com.daw.parcelas.security.UsuarioPrincipal;
 import com.daw.parcelas.services.ParcelaService;
+import jakarta.transaction.Transactional;
 import jakarta.validation.Valid;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.validation.BindingResult;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
+
+import java.net.Authenticator;
 import java.util.List;
 
 @Controller
@@ -27,11 +33,11 @@ public class ParcelaController {
     @GetMapping
     public String listar(@RequestParam (required = false) String q,
                          @RequestParam (required = false) String tipo,
-                         Model model) {
+                         Model model,  @AuthenticationPrincipal UsuarioPrincipal usuario) {
         if (q == null) q = "";
         if (tipo == null) tipo = "TODOS";
 
-        var parcelas = parcelaService.buscarPorNombreYTipo(q, tipo);
+        var parcelas = parcelaService.buscarPorNombreYTipo(q, tipo, usuario.getId());
 
         model.addAttribute("parcelas", parcelas);
         var ids = parcelas.stream().map(Parcela::getId).toList();
@@ -71,15 +77,18 @@ public class ParcelaController {
         return "parcelas/formulario";
     }
 
+    @PostMapping()
+    @Transactional
     //Guarda la parcela recibida desde el formulario y redirige a la lista de parcelas
-    @PostMapping
-    public String guardar(@Valid @ModelAttribute ("parcela") Parcela parcela, BindingResult resultado, Model model) {
+    public String guardar(@Valid @ModelAttribute ("parcela") Parcela parcela, BindingResult resultado, Model model,
+                            @AuthenticationPrincipal UsuarioPrincipal user) {
         // Si la validación falla, se vuelve al formulario para conservar los datos y mostrar los errores.
         if (resultado.hasErrors()){
             model.addAttribute("tipos", TipoCultivo.values());
             return "parcelas/formulario";
         }
-        parcelaService.guardar(parcela);
+
+        parcelaService.guardar(parcela, user.getId());
         return "redirect:/parcelas";
     }
 

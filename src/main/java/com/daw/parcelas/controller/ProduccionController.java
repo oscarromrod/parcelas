@@ -3,9 +3,11 @@ package com.daw.parcelas.controller;
 import com.daw.parcelas.model.Calidad;
 import com.daw.parcelas.model.Producto;
 import com.daw.parcelas.model.Produccion;
+import com.daw.parcelas.security.UsuarioPrincipal;
 import com.daw.parcelas.services.ParcelaService;
 import com.daw.parcelas.services.ProduccionService;
 import jakarta.validation.Valid;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.validation.BindingResult;
@@ -44,9 +46,9 @@ public class ProduccionController {
             @RequestParam(required = false) Producto producto,
             @RequestParam(required = false) Calidad calidad,
             @RequestParam(required = false) Long parcelaId,
-            Model model) {
+            Model model, @AuthenticationPrincipal UsuarioPrincipal usuario) {
 
-        List<Produccion> producciones = produccionService.buscarPorProductoYCalidad(producto, calidad, parcelaId);
+        List<Produccion> producciones = produccionService.buscarPorProductoYCalidad(producto, calidad, parcelaId, usuario.getId());
 
         double totalKilos = producciones.stream()
                 .mapToDouble(Produccion::getCantidadKg)
@@ -58,7 +60,7 @@ public class ProduccionController {
         model.addAttribute("productoSeleccionado", producto);
         model.addAttribute("calidadSeleccionada", calidad);
         model.addAttribute("parcelaSeleccionada", parcelaId);
-        model.addAttribute("parcelas", parcelaService.listarTodas());
+        model.addAttribute("parcelas", parcelaService.listarTodas(usuario.getId()));
         return "producciones/lista";
     }
 
@@ -71,7 +73,7 @@ public class ProduccionController {
 
     // Muestra el formulario para crear una nueva producción, con la opción de asociarla a una parcela.
     @GetMapping("/nueva")
-    public String nueva(@RequestParam(name = "parcela", required = false) Long parcelaId, Model model) {
+    public String nueva(@RequestParam(name = "parcela", required = false) Long parcelaId, Model model, @AuthenticationPrincipal UsuarioPrincipal user) {
         Produccion produccion = new Produccion();
         produccion.setFechaRecoleccion(LocalDate.now());
 
@@ -81,7 +83,7 @@ public class ProduccionController {
         }
 
         model.addAttribute("produccion", produccion);
-        model.addAttribute("parcelas", parcelaService.listarTodas());
+        model.addAttribute("parcelas", parcelaService.listarTodas(user.getId()));
         model.addAttribute("parcelaFija", parcelaId != null); // Indica si la parcela está fijada en el formulario
         return "producciones/formulario";
     }

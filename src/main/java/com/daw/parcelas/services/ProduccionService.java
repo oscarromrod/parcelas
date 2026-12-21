@@ -7,11 +7,17 @@ import com.daw.parcelas.model.Produccion;
 import java.util.List;
 
 public interface ProduccionService {
-    List<Produccion> buscarPorProductoYCalidad(Producto producto, Calidad calidad, Long parcelaId);
+    // Combina los filtros disponibles y conserva el orden por fecha descendente.
+    List<Produccion> buscarPorProductoYCalidad(
+            Producto producto, Calidad calidad, Long parcelaId);
+
+    List<Produccion> buscarPorProductoYCalidad(Producto producto, Calidad calidad, Long parcelaId, Long userId);
     Produccion buscarPorId(Long id);
     Produccion guardar(Produccion produccion);
     void eliminar(Long id);
     double kilosTotales();
     long contarPorCalidad(Calidad calidad);
     List<Produccion> ultimas();
+
+    List<Produccion> getAllProducciones(Long userId);
 }

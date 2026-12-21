@@ -5,6 +5,8 @@ import com.daw.parcelas.model.Produccion;
 import com.daw.parcelas.model.Producto;
 import org.springframework.data.jpa.repository.EntityGraph;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
 
 import java.util.List;
 
@@ -43,4 +45,22 @@ public interface ProduccionRepository extends JpaRepository<Produccion, Long> {
     long countByCalidad(Calidad calidad);
     long countByParcelaId(Long parcelaId);
 
+    public List<Produccion> findAllByParcelaUsuarioId(Long userId);
+
+    @EntityGraph(attributePaths = "parcela")
+    @Query("""
+    SELECT p FROM producciones p
+    WHERE p.parcela.usuario.id = :userId
+      AND (:producto IS NULL OR p.producto = :producto)
+      AND (:calidad IS NULL OR p.calidad = :calidad)
+      AND (:parcelaId IS NULL OR p.parcela.id = :parcelaId)
+    ORDER BY p.fechaRecoleccion DESC
+    """)
+    List<Produccion> buscarDelUsuario(
+            @Param("userId") Long userId,
+            @Param("producto") Producto producto,
+            @Param("calidad") Calidad calidad,
+            @Param("parcelaId") Long parcelaId);
+
+    boolean existsByIdAndParcelaUsuarioUsername(Long id, String username);
 }

@@ -1,13 +1,13 @@
 package com.daw.parcelas.services;
 
 import com.daw.parcelas.exceptions.RecursoNoEncontradoException;
-import com.daw.parcelas.model.Parcela;
-import com.daw.parcelas.model.Produccion;
-import com.daw.parcelas.model.Sensor;
-import com.daw.parcelas.model.TipoCultivo;
+import com.daw.parcelas.model.*;
 import com.daw.parcelas.repository.ParcelaRepository;
 import com.daw.parcelas.repository.ProduccionRepository;
 import com.daw.parcelas.repository.SensorRepository;
+import com.daw.parcelas.repository.UsuarioRepository;
+import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.security.core.Authentication;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -20,12 +20,18 @@ public class ParcelaServiceImpl implements ParcelaService {
     private final ParcelaRepository parcelaRepository;
     private final SensorRepository sensorRepository;
     private final ProduccionRepository produccionRepository;
+    private final UsuarioRepository usuarioRepository;
 
     //Constructor
-    public ParcelaServiceImpl(ParcelaRepository parcelaRepository, SensorRepository sensorRepository, ProduccionRepository produccionRepository) {
+    public ParcelaServiceImpl(ParcelaRepository parcelaRepository, SensorRepository sensorRepository, ProduccionRepository produccionRepository, UsuarioRepository usuarioRepository) {
         this.parcelaRepository = parcelaRepository;
         this.sensorRepository = sensorRepository;
         this.produccionRepository = produccionRepository;
+        this.usuarioRepository = usuarioRepository;
+    }
+
+    public boolean esPropiedad(Long parcelaId, Authentication auth){
+        return parcelaRepository.existsByIdAndUsuarioUsername(parcelaId, auth.getName());
     }
 
     //Devuelve todas las parcelas
@@ -34,33 +40,46 @@ public class ParcelaServiceImpl implements ParcelaService {
         return parcelaRepository.findAll();
     }
 
+    @Override
+    public List<Parcela> listarTodas(Long userId) {
+        return parcelaRepository.findAllByUsuarioId(userId);
+    }
+
     //Buscar parcelas filtrando por nombre y tipo de cultivo
     @Override
-    public List<Parcela> buscarPorNombreYTipo(String nombre, String tipoCultivo) {
+    public List<Parcela> buscarPorNombreYTipo(String nombre, String tipoCultivo, Long userId) {
         if (tipoCultivo.equals("TODOS")) {
-            return parcelaRepository.findAllByNombreContainingIgnoreCase(nombre);
+            return parcelaRepository.findAllByNombreContainingIgnoreCaseAndUsuarioId(nombre, userId);
         } else {
-            return parcelaRepository.findAllByNombreContainingIgnoreCaseAndTipoCultivoEquals(nombre, TipoCultivo.valueOf(tipoCultivo));
+            return parcelaRepository.findAllByNombreContainingIgnoreCaseAndTipoCultivoEqualsAndUsuarioId(nombre, TipoCultivo.valueOf(tipoCultivo), userId);
         }
     }
 
     //Buscar parcela por id. Lanza una excepción si no se encuentra la parcela
     @Override
+    @PreAuthorize("@parcelaServiceImpl.esPropiedad(#id, authentication)")
     public Parcela buscarPorId(Long id) {
         return parcelaRepository.findById(id)
                 .orElseThrow(() -> new RecursoNoEncontradoException("Parcela con id  " + id + " no encontrada"));
     }
 
-    //Guardar parcela
     @Override
     @Transactional
-    public Parcela guardar(Parcela parcela) {
-        return parcelaRepository.save(parcela);
+    public void guardar(Parcela parcela, Long userId) {
+        Usuario usuario = usuarioRepository.findById(userId)
+                .orElseThrow(() ->
+                        new RecursoNoEncontradoException("Usuario con id " + userId + " no encontrado"));
+
+        parcela.setUsuario(usuario);
+        usuario.anadirParcela(parcela);
+
+        parcelaRepository.save(parcela);
     }
 
     //Eliminar parcela
     @Override
     @Transactional
+    @PreAuthorize("@parcelaServiceImpl.esPropiedad(#id, authentication)")
     public void eliminar(Long id) {
         Parcela parcela = buscarPorId(id);
         long sensores = sensorRepository.countByParcelaId(id);

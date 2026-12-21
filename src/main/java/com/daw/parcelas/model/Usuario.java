@@ -7,6 +7,7 @@ import lombok.Setter;
 
 import java.time.LocalDateTime;
 import java.util.ArrayList;
+import java.util.List;
 
 @Entity
 @Table(name = "usuarios")
@@ -36,6 +37,9 @@ public class Usuario {
     @Column(nullable = false)
     private LocalDateTime fechaAlta = LocalDateTime.now();
 
+    @OneToMany(mappedBy = "usuario", cascade = CascadeType.ALL, orphanRemoval = true)
+    private List<Parcela> parcelas = new ArrayList<>();
+
     public Usuario(String username, String password, String nombre, Rol rol) {
         this.username = username;
         this.password = password;
@@ -43,4 +47,13 @@ public class Usuario {
         this.rol = rol;
     }
 
+    public void anadirParcela(Parcela parcela) {
+        parcelas.add(parcela);
+        parcela.setUsuario(this);
+    }
+
+    public void eliminarParcela(Parcela parcela) {
+        parcelas.remove(parcela);
+        parcela.setUsuario(null);
+    }
 }

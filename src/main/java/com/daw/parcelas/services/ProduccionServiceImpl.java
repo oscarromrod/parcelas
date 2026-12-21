@@ -5,6 +5,8 @@ import com.daw.parcelas.model.Calidad;
 import com.daw.parcelas.model.Producto;
 import com.daw.parcelas.model.Produccion;
 import com.daw.parcelas.repository.ProduccionRepository;
+import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.security.core.Authentication;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -58,8 +60,15 @@ public class ProduccionServiceImpl implements ProduccionService {
         return produccionRepository.findAllByOrderByFechaRecoleccionDesc();
     }
 
+    @Override
+    public List<Produccion> buscarPorProductoYCalidad(
+            Producto producto, Calidad calidad, Long parcelaId, Long userId) {
+        return produccionRepository.buscarDelUsuario(userId, producto, calidad, parcelaId);
+    }
+
     // Devuelve la producción o lanza la excepción
     @Override
+    @PreAuthorize("@produccionServiceImpl.esPropiedad(#id, authentication)")
     public Produccion buscarPorId(Long id) {
         return produccionRepository.findById(id)
                 .orElseThrow(() -> new RecursoNoEncontradoException(
@@ -99,5 +108,14 @@ public class ProduccionServiceImpl implements ProduccionService {
     @Override
     public List<Produccion> ultimas() {
         return produccionRepository.findTop5ByOrderByFechaRecoleccionDesc();
+    }
+
+    @Override
+    public List<Produccion> getAllProducciones(Long userId) {
+        return produccionRepository.findAllByParcelaUsuarioId(userId);
+    }
+
+    public boolean esPropiedad(Long id, Authentication auth) {
+        return produccionRepository.existsByIdAndParcelaUsuarioUsername(id, auth.getName());
     }
 }
