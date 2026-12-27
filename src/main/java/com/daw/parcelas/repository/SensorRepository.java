@@ -13,17 +13,17 @@ public interface SensorRepository extends JpaRepository<Sensor, Long> {
 
     // se añade EntityGraph para cargar la parcela asociada a cada sensor de forma eficiente
     @EntityGraph(attributePaths = "parcela")
-    public List<Sensor> findAllByTipoEquals(TipoSensor tipoSensor);
+    List<Sensor> findAllByTipoEquals(TipoSensor tipoSensor);
 
     @EntityGraph(attributePaths = "parcela")
-    public List<Sensor> findAllByNameContainingIgnoreCase(String name);
+    List<Sensor> findAllByNameContainingIgnoreCase(String name);
 
     @EntityGraph(attributePaths = "parcela")
-    public List<Sensor> findAllByNameContainingIgnoreCaseAndTipoEquals(String name, TipoSensor tipo);
+    List<Sensor> findAllByNameContainingIgnoreCaseAndTipoEquals(String name, TipoSensor tipo);
 
     // no se añade EntityGraph para estos métodos ya que no es necesario cargar la parcela asociada de forma eficiente
-    public List<Sensor> findByParcelaIdOrderByCodigoAsc(Long parcelaId); // Método para obtener todos los sensores asociados a una parcela específica, ordenados por código de forma ascendente
-    public long countByParcelaId(Long parcelaId); // Método para contar el número de sensores asociados a una parcela específica
+    List<Sensor> findByParcelaIdOrderByCodigoAsc(Long parcelaId); // Método para obtener todos los sensores asociados a una parcela específica, ordenados por código de forma ascendente
+    long countByParcelaId(Long parcelaId); // Método para contar el número de sensores asociados a una parcela específica
 
     @EntityGraph(attributePaths = "parcela")
     @Query("SELECT s FROM sensors s ORDER BY s.codigo")
@@ -38,5 +38,7 @@ public interface SensorRepository extends JpaRepository<Sensor, Long> {
 
     // Búsqueda por código sin distinguir mayúsculas y minúsculas.
     Optional<Sensor> findByCodigoIgnoreCase(String codigo);
+
+    Optional<Sensor> findByIdAndUsuarioId(Long id, Long usuarioId); // Método para obtener un sensor por su ID y el ID del usuario asociado
 
 }

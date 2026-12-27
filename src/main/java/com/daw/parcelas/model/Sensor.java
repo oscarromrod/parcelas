@@ -73,4 +73,8 @@ public class Sensor {
     @JoinColumn(name = "parcela_id", nullable = false)
     private Parcela parcela;
 
+    @ManyToOne(fetch = FetchType.LAZY, optional = false)
+    @JoinColumn(name = "usuario_id", nullable = false)
+    private Usuario usuario;
+
 }

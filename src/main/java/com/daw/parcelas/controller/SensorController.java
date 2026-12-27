@@ -3,11 +3,13 @@ package com.daw.parcelas.controller;
 
 
 import com.daw.parcelas.model.Sensor;
+import com.daw.parcelas.security.UsuarioPrincipal;
 import com.daw.parcelas.services.LecturaService;
 import com.daw.parcelas.services.ParcelaService;
 import com.daw.parcelas.model.TipoSensor;
 import com.daw.parcelas.services.SensorService;
 import jakarta.validation.Valid;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.validation.BindingResult;
@@ -20,6 +22,7 @@ public class SensorController {
     private final SensorService sensorService;
     private final ParcelaService parcelaService;
     private final LecturaService lecturaService;
+
 
     public SensorController(SensorService sensorService, ParcelaService parcelaService, LecturaService lecturaService) {
         this.sensorService = sensorService;
@@ -102,12 +105,13 @@ public class SensorController {
         return "redirect:/lecturas?sensor=" + id; // Redirige al listado de lecturas filtrado por el sensor indicado.
     }
 
-    // Guarda un nuevo sensor o actualiza uno existente, validando los datos y mostrando errores si los hay.
+    // Guarda el sensor, validando que el código no esté en uso y que los datos sean correctos. Si hay errores, vuelve al formulario con los mensajes de error.
     @PostMapping("/save")
     public String saveSensor(@Valid @ModelAttribute("sensor") Sensor sensor,
                              BindingResult resultado,
                              @RequestParam(defaultValue = "false") boolean parcelaFija,
-                             Model model) {
+                             Model model,
+                             @AuthenticationPrincipal UsuarioPrincipal usuario) {
         if (sensorService.codigoEnUso(sensor.getCodigo(), sensor.getId())) {
             resultado.rejectValue("codigo", "sensor.codigo.duplicado", "Ya existe un sensor con ese código"
             );
@@ -120,7 +124,7 @@ public class SensorController {
             return "sensores/formulario";
         }
 
-        sensorService.saveSensor(sensor);
+        sensorService.saveSensor(sensor, usuario.getId());
         return "redirect:/sensors";
     }
 

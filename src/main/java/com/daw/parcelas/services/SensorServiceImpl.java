@@ -3,7 +3,9 @@ package com.daw.parcelas.services;
 import com.daw.parcelas.exceptions.RecursoNoEncontradoException;
 import com.daw.parcelas.model.Sensor;
 import com.daw.parcelas.model.TipoSensor;
+import com.daw.parcelas.repository.ParcelaRepository;
 import com.daw.parcelas.repository.SensorRepository;
+import com.daw.parcelas.repository.UsuarioRepository;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
@@ -20,10 +22,15 @@ public class SensorServiceImpl implements SensorService {
 
     private final SensorRepository sensorRepository;
     private final LecturaRepository lecturaRepository;
+    private final ParcelaRepository parcelaRepository;
+    private final UsuarioRepository usuarioRepository;
 
-    public SensorServiceImpl(SensorRepository sensorRepository, LecturaRepository lecturaRepository1) {
+    public SensorServiceImpl(SensorRepository sensorRepository, LecturaRepository lecturaRepository,
+                             ParcelaRepository parcelaRepository, UsuarioRepository usuarioRepository) {
         this.sensorRepository = sensorRepository;
-        this.lecturaRepository = lecturaRepository1;
+        this.lecturaRepository = lecturaRepository;
+        this.parcelaRepository = parcelaRepository;
+        this.usuarioRepository = usuarioRepository;
     }
 
     // Devuelve todos los sensores sin aplicar filtros.
@@ -66,10 +73,23 @@ public class SensorServiceImpl implements SensorService {
         return sensorRepository.findAllByTipoEquals(TipoSensor.TEMPERATURA);
     }
 
-    // Persiste los datos del sensor recibido y convierte el código a mayúsculas antes de guardarlo.
+    // Guarda un sensor, verificando que el usuario y la parcela asociada existen y que el código del sensor es único.
     @Override
     @Transactional
-    public void saveSensor(Sensor sensor) {
+    public void saveSensor(Sensor sensor, Long usuarioId) {
+        if (sensor.getId() != null) {
+            sensorRepository.findByIdAndUsuarioId(sensor.getId(), usuarioId)
+                    .orElseThrow(() -> new RecursoNoEncontradoException("Sensor no encontrado"));
+        }
+
+        var parcela = parcelaRepository.findByIdAndUsuarioId(sensor.getId(), usuarioId)
+                .orElseThrow(() -> new RecursoNoEncontradoException("Parcela no encontrada"));
+
+        var usuario = usuarioRepository.findById(usuarioId)
+                .orElseThrow(() -> new RecursoNoEncontradoException("Usuario no encontrado"));
+
+        sensor.setParcela(parcela);
+        sensor.setUsuario(usuario);
         sensor.setCodigo(sensor.getCodigo().toUpperCase());
         sensorRepository.save(sensor);
     }
