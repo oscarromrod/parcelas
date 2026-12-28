@@ -5,6 +5,7 @@ import com.daw.parcelas.model.TipoSensor;
 import org.springframework.data.jpa.repository.EntityGraph;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
 
 import java.util.List;
 import java.util.Optional;
@@ -39,6 +40,24 @@ public interface SensorRepository extends JpaRepository<Sensor, Long> {
     // Búsqueda por código sin distinguir mayúsculas y minúsculas.
     Optional<Sensor> findByCodigoIgnoreCase(String codigo);
 
-    Optional<Sensor> findByIdAndUsuarioId(Long id, Long usuarioId); // Método para obtener un sensor por su ID y el ID del usuario asociado
+    // Metodo para obtener un sensor por su ID y el ID del usuario propietario de la parcela asociada.
+    Optional<Sensor> findByIdAndParcelaUsuarioId(Long id, Long usuarioId);
+
+    // Búsqueda de sensores asociados a un usuario, con filtros opcionales por nombre, tipo y parcela.
+    @EntityGraph(attributePaths = "parcela")
+    @Query("""
+    SELECT s FROM sensors s
+    WHERE s.parcela.usuario.id = :usuarioId
+      AND (:name IS NULL OR :name = ''
+           OR LOWER(s.name) LIKE LOWER(CONCAT('%', :name, '%')))
+      AND (:tipo IS NULL OR s.tipo = :tipo)
+      AND (:parcelaId IS NULL OR s.parcela.id = :parcelaId)
+    ORDER BY s.codigo
+    """)
+    List<Sensor> buscarDelUsuario(
+            @Param("usuarioId") Long usuarioId,
+            @Param("name") String name,
+            @Param("tipo") TipoSensor tipo,
+            @Param("parcelaId") Long parcelaId);
 
 }
