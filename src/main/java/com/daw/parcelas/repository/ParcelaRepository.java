@@ -33,4 +33,7 @@ public interface ParcelaRepository extends JpaRepository<Parcela, Long> {
     boolean existsByIdAndUsuarioUsername(Long id, String usuarioUsername);
 
     Optional<Parcela> findByIdAndUsuarioId(Long id, Long usuarioId); // Método para obtener una parcela por su ID y el ID del usuario asociado
+
+    // Método para contar el número de parcelas asociadas a un usuario específico
+    long countByUsuarioId(Long userId);
 }

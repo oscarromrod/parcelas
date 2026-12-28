@@ -4,6 +4,7 @@ import com.daw.parcelas.exceptions.RecursoNoEncontradoException;
 import com.daw.parcelas.model.Calidad;
 import com.daw.parcelas.model.Producto;
 import com.daw.parcelas.model.Produccion;
+import com.daw.parcelas.repository.ParcelaRepository;
 import com.daw.parcelas.repository.ProduccionRepository;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.core.Authentication;
@@ -17,49 +18,15 @@ import java.util.List;
 public class ProduccionServiceImpl implements ProduccionService {
 
     private final ProduccionRepository produccionRepository;
+    private final ParcelaRepository parcelaRepository;
 
-    public ProduccionServiceImpl(ProduccionRepository produccionRepository) {
+    public ProduccionServiceImpl(ProduccionRepository produccionRepository, ParcelaRepository parcelaRepository) {
+        this.parcelaRepository = parcelaRepository;
         this.produccionRepository = produccionRepository;
     }
 
-    // Combina los filtros disponibles y conserva el orden por fecha descendente.
-    @Override
-    public List<Produccion> buscarPorProductoYCalidad(
-            Producto producto, Calidad calidad, Long parcelaId) {
 
-        if (producto != null && calidad != null && parcelaId != null) {
-            return produccionRepository
-                    .findAllByProductoAndCalidadAndParcelaIdOrderByFechaRecoleccionDesc(producto, calidad, parcelaId);
-        }
-
-        if (producto != null && parcelaId != null) {
-            return produccionRepository
-                    .findAllByProductoAndParcelaIdOrderByFechaRecoleccionDesc(producto, parcelaId);
-        }
-        if (calidad != null && parcelaId != null) {
-            return produccionRepository
-                    .findAllByCalidadAndParcelaIdOrderByFechaRecoleccionDesc(calidad, parcelaId);
-        }
-        if (parcelaId != null) {
-            return produccionRepository
-                    .findAllByParcelaIdOrderByFechaRecoleccionDesc(parcelaId);
-        }
-
-        if (producto != null && calidad != null) {
-            return produccionRepository
-                    .findAllByProductoAndCalidadOrderByFechaRecoleccionDesc(producto, calidad);
-        }
-        if (producto != null) {
-            return produccionRepository
-                    .findAllByProductoOrderByFechaRecoleccionDesc(producto);
-        }
-        if (calidad != null) {
-            return produccionRepository
-                    .findAllByCalidadOrderByFechaRecoleccionDesc(calidad);
-        }
-        return produccionRepository.findAllByOrderByFechaRecoleccionDesc();
-    }
-
+    // Combina los filtros disponibles y conserva el orden por fecha descendente, pero solo para producciones del usuario especificado.
     @Override
     public List<Produccion> buscarPorProductoYCalidad(
             Producto producto, Calidad calidad, Long parcelaId, Long userId) {
@@ -75,46 +42,64 @@ public class ProduccionServiceImpl implements ProduccionService {
                         "Producción con id " + id + " no encontrada"));
     }
 
-    // Guarda una producción nueva o actualiza la existente si ya tiene identificador.
+    // Guarda una produccion y verifica que la parcela asociada pertenezca al usuario autenticado.
     @Override
     @Transactional
-    public Produccion guardar(Produccion produccion) {
+    public Produccion guardar(Produccion produccion, Long usuarioId) {
+        if (produccion.getId() != null) {
+            produccionRepository.findByIdAndParcelaUsuarioId(produccion.getId(), usuarioId)
+                    .orElseThrow(() -> new RecursoNoEncontradoException("Producción no encontrada"));
+        }
+
+        var parcela = parcelaRepository.findByIdAndUsuarioId(
+                        produccion.getParcela().getId(), usuarioId)
+                .orElseThrow(() -> new RecursoNoEncontradoException("Parcela no encontrada"));
+
+        produccion.setParcela(parcela);
         return produccionRepository.save(produccion);
     }
 
-    // Elimina la producción indicada por su identificador.
+    // Elimina una producción y verifica que la parcela asociada pertenezca al usuario autenticado.
     @Override
     @Transactional
-    public void eliminar(Long id) {
-        produccionRepository.deleteById(id);
+    public void eliminar(Long id, Long userId) {
+        Produccion produccion = produccionRepository
+                .findByIdAndParcelaUsuarioId(id, userId)
+                .orElseThrow(() -> new RecursoNoEncontradoException("Producción no encontrada"));
+        produccionRepository.delete(produccion);
     }
 
-    // Suma las cantidades registradas para mostrar el total en el panel.
+    // Calcula el total de kilos para un usuario específico.
     @Override
-    public double kilosTotales() {
-        return produccionRepository.findAll()
+    public double kilosTotales(Long userId) {
+        return produccionRepository.buscarDelUsuario(userId, null, null, null)
                 .stream()
                 .mapToDouble(Produccion::getCantidadKg)
                 .sum();
     }
 
-    // Cuenta las producciones de la calidad indicada para el indicador del panel.
+    // Cuenta el número de producciones de una calidad específica para un usuario.
     @Override
-    public long contarPorCalidad(Calidad calidad) {
-        return produccionRepository.countByCalidad(calidad);
+    public long contarPorCalidad(Calidad calidad, Long userId) {
+        return produccionRepository.buscarDelUsuario(userId, null, calidad, null).size();
     }
 
-    // Obtiene las cinco producciones más recientes mediante una consulta del repositorio.
+    // Devuelve las últimas 5 producciones de un usuario específico.
     @Override
-    public List<Produccion> ultimas() {
-        return produccionRepository.findTop5ByOrderByFechaRecoleccionDesc();
+    public List<Produccion> ultimas(Long userId) {
+        return produccionRepository.buscarDelUsuario(userId, null, null, null)
+                .stream()
+                .limit(5)
+                .toList();
     }
 
+    // Devuelve todas las producciones de un usuario específico.
     @Override
     public List<Produccion> getAllProducciones(Long userId) {
         return produccionRepository.findAllByParcelaUsuarioId(userId);
     }
 
+    // Verifica si la producción pertenece al usuario autenticado.
     public boolean esPropiedad(Long id, Authentication auth) {
         return produccionRepository.existsByIdAndParcelaUsuarioUsername(id, auth.getName());
     }

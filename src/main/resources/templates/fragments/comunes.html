@@ -51,6 +51,7 @@
                     <button type="button" class="btn btn-secondary"
                             data-bs-dismiss="modal">Cancelar</button>
                     <form id="formularioEliminar" method="post" class="m-0">
+                        <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}">
                         <button type="submit" class="btn btn-danger">Eliminar</button>
                     </form>
                 </div>

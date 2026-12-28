@@ -34,12 +34,6 @@ public class ParcelaServiceImpl implements ParcelaService {
         return parcelaRepository.existsByIdAndUsuarioUsername(parcelaId, auth.getName());
     }
 
-    //Devuelve todas las parcelas
-    @Override
-    public List<Parcela> listarTodas() {
-        return parcelaRepository.findAll();
-    }
-
     @Override
     public List<Parcela> listarTodas(Long userId) {
         return parcelaRepository.findAllByUsuarioId(userId);
@@ -63,6 +57,7 @@ public class ParcelaServiceImpl implements ParcelaService {
                 .orElseThrow(() -> new RecursoNoEncontradoException("Parcela con id  " + id + " no encontrada"));
     }
 
+    // Guardar o actualizar parcela. Si la parcela tiene id, se actualiza; si no, se crea una nueva. Se asocia la parcela al usuario correspondiente.
     @Override
     @Transactional
     public void guardar(Parcela parcela, Long userId) {
@@ -70,9 +65,12 @@ public class ParcelaServiceImpl implements ParcelaService {
                 .orElseThrow(() ->
                         new RecursoNoEncontradoException("Usuario con id " + userId + " no encontrado"));
 
-        parcela.setUsuario(usuario);
-        usuario.anadirParcela(parcela);
+        if (parcela.getId() != null) {
+            parcelaRepository.findByIdAndUsuarioId(parcela.getId(), userId)
+                    .orElseThrow(() -> new RecursoNoEncontradoException("Parcela con id " + parcela.getId() + " no encontrada para el usuario con id " + userId));
+        }
 
+        parcela.setUsuario(usuario);
         parcelaRepository.save(parcela);
     }
 
@@ -93,19 +91,20 @@ public class ParcelaServiceImpl implements ParcelaService {
         }
         parcelaRepository.delete(parcela);
     }
-    //Calcula la superficie total de todas las parcelas
+
+    // Devuelve la superficie total de todas las parcelas asociadas a un usuario específico
     @Override
-    public double superficieTotal() {
-        return parcelaRepository.findAll()
+    public double superficieTotal(Long userId) {
+        return parcelaRepository.findAllByUsuarioId(userId)
                 .stream()
                 .mapToDouble(Parcela::getSuperficie)
                 .sum();
     }
 
-    // Cuenta el número total de parcelas
+    // Método para contar el número de parcelas asociadas a un usuario específico
     @Override
-    public long contar() {
-        return parcelaRepository.count();
+    public long contar(Long userId) {
+        return parcelaRepository.countByUsuarioId(userId);
     }
 
     @Override
