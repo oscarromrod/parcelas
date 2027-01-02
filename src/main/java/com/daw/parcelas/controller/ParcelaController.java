@@ -43,7 +43,7 @@ public class ParcelaController {
         var ids = parcelas.stream().map(Parcela::getId).toList();
         model.addAttribute("parcelasConDependencias",
                 ids.isEmpty() ? List.of() : parcelaService.findIdsConDependencias(ids));
-        model.addAttribute("superficieTotal", parcelaService.superficieTotal());
+        model.addAttribute("superficieTotal", parcelaService.superficieTotal(usuario.getId()));
         model.addAttribute("tipos", TipoCultivo.values());
         model.addAttribute("q", q);
         model.addAttribute("tipo", tipo);

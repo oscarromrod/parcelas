@@ -90,37 +90,37 @@ public class ProduccionController {
 
     // Carga la producción solicitada para mostrar su ficha de edición.
     @GetMapping("/editar/{id}")
-    public String editar(@PathVariable Long id, Model model) {
+    public String editar(@PathVariable Long id, Model model, @AuthenticationPrincipal UsuarioPrincipal user) {
         model.addAttribute("produccion", produccionService.buscarPorId(id));
-        model.addAttribute("parcelas", parcelaService.listarTodas());
+        model.addAttribute("parcelas", parcelaService.listarTodas(user.getId()));
         model.addAttribute("parcelaFija", false); // Indica que la parcela no está fijada en el formulario
         return "producciones/formulario";
     }
 
-    // Guarda la producción, ya sea una nueva o una editada, y redirige al listado de producciones.
+    // Guarda la producción enviada desde el formulario, ya sea nueva o editada, y redirige al listado de producciones.
     @PostMapping
     public String guardar(@Valid @ModelAttribute("produccion") Produccion produccion,
                           BindingResult resultado,
                           @RequestParam(defaultValue = "false") boolean parcelaFija,
-                          Model model) {
+                          Model model, @AuthenticationPrincipal UsuarioPrincipal user) {
 
         // Si hay errores de validación, se vuelve a mostrar el formulario con los errores.
         if (resultado.hasErrors()) {
-            model.addAttribute("parcelas", parcelaService.listarTodas());
+            model.addAttribute("parcelas", parcelaService.listarTodas(user.getId()));
             model.addAttribute("parcelaFija",
                     parcelaFija && produccion.getParcela() != null);
             return "producciones/formulario";
         }
 
-        // Si no hay errores, se guarda la producción y se redirige al listado.
-        produccionService.guardar(produccion);
+        // Si no hay errores, se guarda la producción y se redirige al listado de producciones.
+        produccionService.guardar(produccion, user.getId());
         return "redirect:/producciones";
     }
 
-    // Elimina mediante POST
+    // Elimina la producción indicada por su identificador y redirige al listado de producciones.
     @PostMapping("/{id}/eliminar")
-    public String eliminar(@PathVariable Long id) {
-        produccionService.eliminar(id);
+    public String eliminar(@PathVariable Long id, @AuthenticationPrincipal UsuarioPrincipal user) {
+        produccionService.eliminar(id, user.getId());
         return "redirect:/producciones";
     }
 }

@@ -9,6 +9,7 @@ import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
 import java.util.List;
+import java.util.Optional;
 
 public interface ProduccionRepository extends JpaRepository<Produccion, Long> {
     // se añade EntityGraph para cargar la parcela asociada a cada producción de forma eficiente
@@ -45,7 +46,7 @@ public interface ProduccionRepository extends JpaRepository<Produccion, Long> {
     long countByCalidad(Calidad calidad);
     long countByParcelaId(Long parcelaId);
 
-    public List<Produccion> findAllByParcelaUsuarioId(Long userId);
+    List<Produccion> findAllByParcelaUsuarioId(Long userId);
 
     @EntityGraph(attributePaths = "parcela")
     @Query("""
@@ -63,4 +64,7 @@ public interface ProduccionRepository extends JpaRepository<Produccion, Long> {
             @Param("parcelaId") Long parcelaId);
 
     boolean existsByIdAndParcelaUsuarioUsername(Long id, String username);
+
+    // Busca una producción por su ID y el ID del usuario propietario de la parcela asociada.
+    Optional<Produccion> findByIdAndParcelaUsuarioId(Long id, Long usuarioId);
 }
